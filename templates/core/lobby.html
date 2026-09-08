@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <h1 style="font-size: 2.2rem; color: #ff4757; text-shadow: 3px 3px 0px #2f3542; margin-top: 0;">Game Lobby</h1>
+    <p style="font-size: 1.1rem; font-weight: 900;">Session ID: #{{ session.id }} — Time to load up the plate!</p>
+
+    <div style="margin-top: 30px; text-align: left;">
+        <h3 style="font-weight: 900;">Available Food Catalog:</h3>
+        {% if foods %}
+        <ul style="font-weight: 700;">
+            {% for food in foods %}
+            <li>{{ food.name }} ({{ food.category }})</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p style="color: #747d8c; font-weight: 700;">No food items added yet! Go to your Django admin panel to add some.
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
