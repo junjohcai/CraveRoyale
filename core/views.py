@@ -5,8 +5,8 @@ from .models import GameSession, FoodItem
 
 def home(request):
     if request.user.is_authenticated:
-        return render(request, 'core/dashboard.html', {'user': request.user})
-    return render(request, 'core/landing.html')
+        return render(request, 'home/dashboard.html', {'user': request.user})
+    return render(request, 'home/landing.html')
 
 def register(request):
     if request.method == 'POST':
@@ -16,7 +16,7 @@ def register(request):
             return redirect('login') # Redirects straight to the login page
     else:
         form = CustomUserCreationForm()
-    return render(request, 'core/register.html', {'form': form})
+    return render(request, 'home/register.html', {'form': form})
 
 
 def guest_game(request):
@@ -27,4 +27,4 @@ def guest_game(request):
 def game_lobby(request, session_id):
     session = GameSession.objects.get(id=session_id)
     foods = FoodItem.objects.all() # Fetch your visual catalog of food
-    return render(request, 'core/lobby.html', {'session': session, 'foods': foods})
+    return render(request, 'home/lobby.html', {'session': session, 'foods': foods})
