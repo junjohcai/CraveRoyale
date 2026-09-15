@@ -1,0 +1,54 @@
+/* Login specific styles */
+.login-title {
+    font-size: 2.2rem;
+    color: #ffa502;
+    text-shadow: 2px 2px 0px #2f3542;
+    margin-top: 0;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.login-form .field-container {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.login-form label {
+    font-weight: 900;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.login-form input[type="text"],
+.login-form input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 3px solid #2f3542;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: inset 3px 3px 0px rgba(0, 0, 0, 0.05);
+}
+
+.login-form input:focus {
+    outline: none;
+    border-color: #ff4757;
+    background-color: #fff9f9;
+}
+
+.register-prompt {
+    margin-top: 20px;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.register-prompt a {
+    color: #3742fa;
+    text-decoration: none;
+}
+
+.register-prompt a:hover {
+    text-decoration: underline;
+}

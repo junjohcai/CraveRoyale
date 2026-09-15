@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-wide">
+    <!-- Back to Home Button -->
+    <div style="text-align: left; margin-bottom: 20px;">
+        <a href="{% url 'home:home' %}" style="text-decoration: none;">
+            <button type="button"
+                style="background-color: #747d8c; font-size: 0.9rem; padding: 6px 12px; width: auto;">← Back to
+                Home</button>
+        </a>
+    </div>
+
+    <h2>Account Settings</h2>
+
+    <!-- Link to Profile -->
+    <div style="margin-bottom: 25px; text-align: left;">
+        <p style="font-weight: 900; margin-bottom: 10px;">Manage Profile:</p>
+        <a href="{% url 'profiles:profile' %}" style="text-decoration: none;">
+            <button type="button" style="background-color: #3742fa; font-size: 1rem; padding: 10px;">View
+                Profile</button>
+        </a>
+    </div>
+
+    <hr style="border: 2px solid #2f3542; margin: 25px 0;">
+
+    <!-- Preferences Section -->
+    <div style="margin-bottom: 25px; text-align: left;">
+        <label><input type="checkbox"> Enable Dark Mode</label><br>
+        <label><input type="checkbox" checked> Receive Email Notifications</label>
+    </div>
+
+    <hr style="border: 2px solid #2f3542; margin: 25px 0;">
+
+    <!-- Logout Action Button -->
+    <div style="text-align: left;">
+        <p style="font-weight: 900; margin-bottom: 10px;">Session:</p>
+        <form action="{% url 'login:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" style="background-color: #ff4757; font-size: 1rem; padding: 10px;">Log Out</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/login/login.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="login-title">Login</h2>
+
+    {% if error %}
+    <p style="color: #ff4757; font-weight: 900; margin-bottom: 15px;">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" class="login-form">
+        {% csrf_token %}
+
+        <div class="field-container">
+            <label for="username">Username:</label>
+            <input type="text" name="username" id="username" required>
+        </div>
+
+        <div class="field-container">
+            <label for="password">Password:</label>
+            <input type="password" name="password" id="password" required>
+        </div>
+
+        <button type="submit">Log In</button>
+    </form>
+
+    <div class="register-prompt">
+        Don't have an account? <a href="{% url 'register:register' %}">Register here</a>
+    </div>
+</div>
+{% endblock %}

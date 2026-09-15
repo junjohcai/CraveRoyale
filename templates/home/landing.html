@@ -1,20 +1,25 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home/home.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 600px;">
+<div class="container landing-container">
     <h1 style="font-size: 2.8rem; color: #ff4757; text-shadow: 3px 3px 0px #2f3542; margin-top: 0;">CraveRoyale</h1>
     <p style="font-size: 1.2rem; font-weight: 900;">Stuck with friends and can't decide what to eat? Turn your cravings
         into a tournament!</p>
 
     <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 20px;">
-        <form action="{% url 'guest_game' %}" method="get">
+        <form action="{% url 'game:guest_game' %}" method="get">
             <button type="submit" style="background-color: #ffa502; width: 100%;">Play as Guest (Quick Game)</button>
         </form>
 
         <div style="display: flex; gap: 15px;">
-            <a href="{% url 'login' %}" style="flex: 1;"><button type="button"
+            <a href="{% url 'login:login' %}" style="flex: 1;"><button type="button"
                     style="background-color: #3742fa; width: 100%;">Login</button></a>
-            <a href="{% url 'register' %}" style="flex: 1;"><button type="button"
+            <a href="{% url 'register:register' %}" style="flex: 1;"><button type="button"
                     style="background-color: #2ed573; width: 100%;">Register</button></a>
         </div>
     </div>
