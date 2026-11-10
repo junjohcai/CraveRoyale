@@ -6,21 +6,58 @@
 {% endblock %}
 
 {% block content %}
-<div class="container landing-container">
-    <h1 style="font-size: 2.8rem; color: #ff4757; text-shadow: 3px 3px 0px #2f3542; margin-top: 0;">CraveRoyale</h1>
-    <p style="font-size: 1.2rem; font-weight: 900;">Stuck with friends and can't decide what to eat? Turn your cravings
-        into a tournament!</p>
+<div class="container container-wide landing-box">
+    <div class="landing-badge">
+        <span>👑</span> The Ultimate Dinner Decider
+    </div>
 
-    <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 20px;">
-        <form action="{% url 'game:guest_game' %}" method="get">
-            <button type="submit" style="background-color: #ffa502; width: 100%;">Play as Guest (Quick Game)</button>
-        </form>
+    <h1 class="landing-title">
+        May the Best Craving Win!
+    </h1>
+    
+    <p class="landing-desc">
+        Stop the endless <em>"idk, what do you want?"</em> debate. Gather your friends around one screen, toss your cravings onto the table, and let fun minigames crown tonight's dinner.
+    </p>
 
-        <div style="display: flex; gap: 15px;">
-            <a href="{% url 'login:login' %}" style="flex: 1;"><button type="button"
-                    style="background-color: #3742fa; width: 100%;">Login</button></a>
-            <a href="{% url 'register:register' %}" style="flex: 1;"><button type="button"
-                    style="background-color: #2ed573; width: 100%;">Register</button></a>
+    <!-- Mini Feature Pillars -->
+    <div class="landing-features">
+        <div class="feat-pill">
+            <span class="feat-icon">🍟</span>
+            <div>
+                <strong>Add Plates</strong>
+                <span>Pick foods or type custom cravings</span>
+            </div>
+        </div>
+        <div class="feat-pill">
+            <span class="feat-icon">⚔️</span>
+            <div>
+                <strong>Spectator Battles</strong>
+                <span>Roulette, Battle Royale, Derby & Cloche</span>
+            </div>
+        </div>
+        <div class="feat-pill">
+            <span class="feat-icon">📋</span>
+            <div>
+                <strong>Order Feast</strong>
+                <span>One-click copy the winning dinner</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="landing-actions">
+        <a href="{% url 'game:guest_game' %}" class="btn-hero-guest">
+            <button type="button" class="btn-guest-large">
+                🚀 Start Instant Tournament (Play as Guest)
+            </button>
+        </a>
+
+        <div class="landing-auth-row">
+            <a href="{% url 'login:login' %}" style="flex: 1;">
+                <button type="button" class="btn-auth-login">Log In</button>
+            </a>
+            <a href="{% url 'register:register' %}" style="flex: 1;">
+                <button type="button" class="btn-auth-register">Create Account</button>
+            </a>
         </div>
     </div>
 </div>

@@ -1,18 +1,34 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container" style="max-width: 600px; text-align: center;">
-    <!-- Add your picture here -->
-    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" alt="Burger"
-        style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #2f3542; border-radius: 50%; box-shadow: 4px 4px 0px #2f3542; margin-bottom: 20px;">
+<div class="container container-wide" style="max-width: 580px; text-align: center; padding: 42px 32px;">
+    <div style="position: relative; display: inline-block; margin-bottom: 20px;">
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" alt="Burger"
+            style="width: 130px; height: 130px; object-fit: cover; border: 3px solid var(--border-dark); border-radius: 50%; box-shadow: var(--shadow-tactile-lg);">
+        <span style="position: absolute; bottom: 0; right: 0; font-size: 2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">👑</span>
+    </div>
 
-    <h1 style="font-size: 2.5rem; color: #2ed573; text-shadow: 3px 3px 0px #2f3542; margin-top: 0;">Welcome back!</h1>
-    <p style="font-size: 1.1rem; font-weight: 900;">Ready to host a group tournament and settle the dinner debate?</p>
+    <h1 style="font-size: 2.5rem; letter-spacing: -0.5px; margin: 0 0 10px; background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 1000;">
+        Welcome, {{ user.username }}!
+    </h1>
+    
+    <p style="font-size: 1.15rem; font-weight: 700; color: var(--ink-secondary); margin: 0 auto 30px; max-width: 440px; line-height: 1.5;">
+        Ready to host a dinner tournament and settle the food debate with your squad?
+    </p>
 
-    <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 20px;">
-        <form action="#" method="get">
-            <button type="submit" style="background-color: #ffa502; width: 100%;">Host a Group Tournament</button>
-        </form>
+    <!-- Quick action button -->
+    <div style="margin-bottom: 24px;">
+        <a href="{% url 'game:play' %}" style="text-decoration: none;">
+            <button type="button" style="background-color: var(--brand-accent); color: var(--ink-dark); font-size: 1.3rem; padding: 16px 24px;">
+                👑 Host a Dinner Tournament
+            </button>
+        </a>
+    </div>
+
+    <!-- Quick tip box -->
+    <div style="background: #f8fafc; border: 2px solid #cbd5e1; border-radius: var(--radius-md); padding: 14px 18px; display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 700; color: var(--ink-secondary);">
+        <span>💡</span>
+        <span>Pass the device around or let the host enter everyone's cravings at the table!</span>
     </div>
 </div>
 {% endblock %}

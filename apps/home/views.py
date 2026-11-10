@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 def home(request):
     if request.user.is_authenticated:
@@ -6,7 +6,7 @@ def home(request):
     return render(request, 'home/landing.html')
 
 def guest_game(request):
-    return render(request, 'home/lobby.html')
+    return redirect('game:guest_game')
 
 def game_lobby(request):
-    return render(request, 'home/lobby.html')
+    return redirect('game:play')

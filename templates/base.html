@@ -13,19 +13,20 @@
 <body>
     <nav>
         <div class="brand">
-            <a href="{% url 'home:home' %}">🍔 CraveRoyale</a>
+            <a href="{% url 'home:home' %}">
+                <span>🍔</span>
+                <span>CraveRoyale</span>
+            </a>
         </div>
-        <div>
+        <div class="nav-links">
             {% if user.is_authenticated %}
-            <span style="color: white; font-weight: 900; margin-right: 15px; text-shadow: 2px 2px 0px #2f3542;">Hi,
-                {{ user.username }}!</span>
-            <!-- Settings now acts as the hub containing Profile and Logout -->
+            <a href="{% url 'game:play' %}" class="nav-cta-btn">🎮 Play Royale</a>
+            <span class="nav-user-greeting">Hi, <strong>{{ user.username }}</strong>!</span>
             <a href="{% url 'user_settings:settings' %}">Settings</a>
-
             {% else %}
+            <a href="{% url 'game:guest_game' %}" class="nav-cta-btn">⚡ Play as Guest</a>
             <a href="{% url 'login:login' %}">Login</a>
             <a href="{% url 'register:register' %}">Register</a>
-
             {% endif %}
         </div>
     </nav>

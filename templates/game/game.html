@@ -1,40 +1,1517 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/game/game.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="container" style="text-align: center; max-width: 800px; margin: 0 auto; padding: 20px;">
+<div class="game-wrapper">
 
-    <!-- User Authentication Check -->
-    {% if not user.is_authenticated %}
-
-    <!-- Guest Mode Banner -->
-    <div
-        style="background-color: #ffeaa7; color: #d63031; padding: 12px; border-radius: 8px; margin-bottom: 30px; font-weight: bold; border: 1px solid #fdcb6e;">
-        🎮 Guest Mode: You are playing for fun! Your stats will <strong>not</strong> be recorded.<br>
-        <a href="{% url 'register:register' %}" style="color: #3742fa; text-decoration: underline;">Create an
-            account</a> or
-        <a href="{% url 'login:login' %}" style="color: #3742fa; text-decoration: underline;">Log in</a> to save your
-        progress.
+    <!-- Top status bar with Table info and Audio Mute -->
+    <div class="top-bar">
+        <div class="table-tag" id="tableHeaderTag">
+            <span>🍽️</span> <span id="displayTableName">CraveRoyale Table</span>
+        </div>
+        <button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleAudio()">
+            🔊 Sound: ON
+        </button>
     </div>
 
-    {% else %}
-
-    <!-- Logged-in User Banner -->
-    <div
-        style="background-color: #d1d8e0; color: #2d98da; padding: 12px; border-radius: 8px; margin-bottom: 30px; font-weight: bold; border: 1px solid #4b7bec;">
-        🏆 Welcome back, {{ user.username }}! Your game stats are actively being recorded.
+    <!-- Course Step Breadcrumbs -->
+    <div class="course-stepper" id="courseStepper" style="display: none;">
+        <!-- Injected via JavaScript -->
     </div>
 
-    {% endif %}
+    <!-- Main Game Card Frame -->
+    <div class="arena-box">
 
-    <!-- Game Arena Area -->
-    <h2 style="font-size: 32px; margin-bottom: 5px;">🍔 CraveRoyale Arena 🍕</h2>
-    <p style="color: #747d8c; font-size: 18px; margin-bottom: 30px;">Pick the ultimate food champion!</p>
+        <!-- ==========================================================
+             PHASE 1: LOBBY SETUP (DINNER TABLE & GUESTS)
+             ========================================================== -->
+        <div id="lobbyScreen">
+            <div class="lobby-header">
+                <h1>👑 The Dinner Table</h1>
+                <p style="font-size: 1.15rem; font-weight: 800; color: #57606f; margin-bottom: 25px;">
+                    Can't agree on what to eat? Gather your friends around this screen, add your cravings, and let the games decide tonight's feast!
+                </p>
+            </div>
 
-    <!-- The Tournament Board Placeholder -->
-    <div style="background-color: #f1f2f6; padding: 50px; border-radius: 12px; border: 2px dashed #ced6e0;">
-        <h3 style="color: #2f3542;">Game logic and voting buttons will go here</h3>
-        <p style="color: #57606f;">(This is where the food images and matchups will be displayed)</p>
+            <!-- Table Name -->
+            <div style="text-align: left; max-width: 500px; margin-bottom: 25px;">
+                <label for="tableNameInput">Table / Squad Name:</label>
+                <input type="text" id="tableNameInput" value="Tonight's Feast" placeholder="e.g. Friday Squad, Date Night..." maxlength="40">
+            </div>
+
+            <!-- Friends / Players List -->
+            <div class="section-label">
+                <span>👥</span> Dinner Guests (Who's Picking?):
+            </div>
+            <p style="text-align: left; font-size: 0.9rem; color: #747d8c; margin-top: -5px; font-weight: 700;">
+                Add everyone at your table so each person gets to submit their food cravings!
+            </p>
+
+            <div class="players-grid" id="playersGrid">
+                <!-- Dynamically rendered players -->
+            </div>
+
+            <div class="add-player-row">
+                <input type="text" id="newPlayerInput" placeholder="Friend's Name (e.g. Sam, Sarah)..." maxlength="20" onkeypress="if(event.key==='Enter') addPlayer();">
+                <button type="button" class="btn-secondary" onclick="addPlayer()">+ Add Friend</button>
+            </div>
+
+            <!-- Courses to Decide (Categories) -->
+            <div class="section-label">
+                <span>📋</span> Courses to Settle Tonight:
+            </div>
+            <p style="text-align: left; font-size: 0.9rem; color: #747d8c; margin-top: -5px; font-weight: 700;">
+                Select which categories you want to fight for. You can also skip any course during the game!
+            </p>
+
+            <div class="courses-toggle-grid" id="coursesToggleGrid">
+                <!-- Dynamically populated from DEFAULT_CATEGORIES -->
+            </div>
+
+            <!-- Start Button -->
+            <div style="margin-top: 24px;">
+                <button type="button" onclick="startTournament()" style="background-color: var(--crave-emerald); font-size: 1.35rem; padding: 16px 32px;">
+                    🚀 Set The Table & Begin!
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             PHASE 2: FOOD SELECTION (PER CATEGORY)
+             ========================================================== -->
+        <div id="selectionScreen" style="display: none;">
+            <!-- Category Banner -->
+            <div class="category-hero">
+                <div class="category-hero-text">
+                    <h2 id="currentCategoryTitle">🍟 Appetizers & Starters</h2>
+                    <p id="currentCategorySub">Warm up your appetite with something crispy!</p>
+                </div>
+                <div style="font-size: 3rem;" id="currentCategoryEmoji">🍟</div>
+            </div>
+
+            <!-- Turn / Craver Bar -->
+            <div class="craver-turn-bar">
+                <div style="font-weight: 900; font-size: 1rem;">
+                    👉 Choosing Craving For:
+                </div>
+                <div class="craver-picker-chips" id="craverPickerChips">
+                    <!-- Chips for each player -->
+                </div>
+            </div>
+
+            <!-- Filter Tags -->
+            <div class="food-filters" id="foodFilterChips">
+                <button type="button" class="filter-tab active" onclick="filterFoodCatalog('all')">✨ All Options</button>
+                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Crispy')">🍟 Crispy</button>
+                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Cheesy')">🧀 Cheesy</button>
+                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Spicy')">🌶️ Spicy</button>
+                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Comfort')">🍲 Comfort</button>
+                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Sweet')">🍰 Sweet</button>
+            </div>
+
+            <!-- Catalog Food Grid -->
+            <div class="food-grid" id="foodCatalogGrid">
+                <!-- Food items injected here -->
+            </div>
+
+            <!-- Custom Food Input Card -->
+            <div class="custom-dish-card">
+                <div style="font-weight: 900; margin-bottom: 8px;">
+                    ✏️ Craving something specific? Add your own dish:
+                </div>
+                <div class="custom-row">
+                    <select class="emoji-select" id="customEmojiSelect">
+                        <option value="🍽️">🍽️</option>
+                        <option value="🍔">🍔</option>
+                        <option value="🍕">🍕</option>
+                        <option value="🍜">🍜</option>
+                        <option value="🌮">🌮</option>
+                        <option value="🍣">🍣</option>
+                        <option value="🍗">🍗</option>
+                        <option value="🍟">🍟</option>
+                        <option value="🍦">🍦</option>
+                        <option value="🥤">🥤</option>
+                        <option value="🧋">🧋</option>
+                        <option value="🍰">🍰</option>
+                    </select>
+                    <input type="text" id="customDishInput" placeholder="e.g. Popeyes Spicy Chicken, In-N-Out Animal Style..." maxlength="45" onkeypress="if(event.key==='Enter') addCustomPlate();">
+                    <button type="button" class="btn-secondary" onclick="addCustomPlate()">+ Add to Platter</button>
+                </div>
+            </div>
+
+            <!-- Platter: Dishes Contributed for this Round -->
+            <div class="platter-container">
+                <div class="platter-header">
+                    <span>🍽️ The Dinner Platter (<span id="plateCountLabel">0</span> Cravings Placed)</span>
+                    <span style="font-size: 0.85rem; color: #747d8c; font-weight: 800;">Need at least 2 to battle!</span>
+                </div>
+                <div class="plates-list" id="currentPlatesList">
+                    <!-- Contributed plate badges -->
+                </div>
+            </div>
+
+            <!-- Minigame Selector for this Course -->
+            <div class="minigame-picker-section">
+                <div style="font-weight: 900; font-size: 1rem;">
+                    🎮 Choose Minigame for this Course:
+                </div>
+                <div class="minigame-cards">
+                    <div class="minigame-card-radio active" data-game="random" onclick="selectMinigameMode('random')">
+                        <div class="icon">🎲</div>
+                        <div class="title">Random Game</div>
+                    </div>
+                    <div class="minigame-card-radio" data-game="roulette" onclick="selectMinigameMode('roulette')">
+                        <div class="icon">🎡</div>
+                        <div class="title">Roulette Wheel</div>
+                    </div>
+                    <div class="minigame-card-radio" data-game="battle" onclick="selectMinigameMode('battle')">
+                        <div class="icon">⚔️</div>
+                        <div class="title">Battle Royale</div>
+                    </div>
+                    <div class="minigame-card-radio" data-game="derby" onclick="selectMinigameMode('derby')">
+                        <div class="icon">🏁</div>
+                        <div class="title">Food Derby</div>
+                    </div>
+                    <div class="minigame-card-radio" data-game="cloche" onclick="selectMinigameMode('cloche')">
+                        <div class="icon">🍽️</div>
+                        <div class="title">Mystery Cloche</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions: Skip Category or Start Food Battle -->
+            <div class="action-buttons-row">
+                <button type="button" class="btn-skip" onclick="skipCurrentCategory()">
+                    ⏭️ Skip Course
+                </button>
+                <button type="button" class="btn-battle" id="startBattleBtn" onclick="launchMinigame()">
+                    🔥 Start Food Battle!
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             PHASE 3: MINIGAME ARENAS
+             ========================================================== -->
+
+        <!-- 1. Royal Food Roulette (Wheel of Fortune) -->
+        <div id="rouletteArena" class="minigame-arena">
+            <div class="game-title-badge">🎡 ROYAL FOOD ROULETTE</div>
+            <div class="live-commentator" id="rouletteCommentary">
+                Spin the wheel to decide tonight's champion!
+            </div>
+
+            <div class="wheel-wrapper">
+                <div class="wheel-pointer" id="wheelPointer"></div>
+                <canvas id="wheelCanvas" width="360" height="360"></canvas>
+                <div class="wheel-center-cap">👑</div>
+            </div>
+
+            <button type="button" id="spinWheelBtn" onclick="spinWheelAction()" style="background-color: var(--crave-amber); color: var(--ink); max-width: 320px; font-size: 1.3rem;">
+                💫 SPIN THE WHEEL!
+            </button>
+        </div>
+
+        <!-- 2. Food Battle Royale (1v1 Elimination) -->
+        <div id="battleArena" class="minigame-arena">
+            <div class="game-title-badge">⚔️ FOOD BATTLE ROYALE</div>
+            <div class="live-commentator" id="battleCommentary">
+                Round 1: Two dishes enter, only one survives!
+            </div>
+
+            <div class="battle-arena-container">
+                <div class="battle-matchup-row">
+                    <!-- Fighter 1 -->
+                    <div class="fighter-card" id="fighterCard1">
+                        <div class="fighter-emoji" id="fighter1Emoji">🍕</div>
+                        <div style="font-weight: 900; font-size: 1.2rem;" id="fighter1Name">Pizza</div>
+                        <div style="font-size: 0.8rem; color: #3742fa; font-weight: 800;" id="fighter1Owner">Alex</div>
+                        <div class="health-bar-container">
+                            <div class="health-fill" id="fighter1Hp" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="vs-burst">VS</div>
+
+                    <!-- Fighter 2 -->
+                    <div class="fighter-card" id="fighterCard2">
+                        <div class="fighter-emoji" id="fighter2Emoji">🍔</div>
+                        <div style="font-weight: 900; font-size: 1.2rem;" id="fighter2Name">Burger</div>
+                        <div style="font-size: 0.8rem; color: #3742fa; font-weight: 800;" id="fighter2Owner">Sam</div>
+                        <div class="health-bar-container">
+                            <div class="health-fill" id="fighter2Hp" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="battle-combat-log" id="battleCombatLog">
+                    [System]: Fight starts now!
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Food Derby Sprint (Plate Race) -->
+        <div id="derbyArena" class="minigame-arena">
+            <div class="game-title-badge">🏁 THE FOOD DERBY SPRINT</div>
+            <div class="live-commentator" id="derbyCommentary">
+                Racers to your marks... Ready, Set...
+            </div>
+
+            <div class="derby-track-container" id="derbyTrackContainer">
+                <!-- Dynamically generated racing lanes -->
+            </div>
+        </div>
+
+        <!-- 4. Mystery Cloche (Russian Roulette Banquet) -->
+        <div id="clocheArena" class="minigame-arena">
+            <div class="game-title-badge">🍽️ THE MYSTERY CLOCHE</div>
+            <div class="live-commentator" id="clocheCommentary">
+                The Chef will uncover dishes one by one. Avoid elimination!
+            </div>
+
+            <div class="cloche-banquet-table" id="clocheBanquetTable">
+                <!-- Dynamically generated cloches -->
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             PHASE 4: GRAND ROYAL FEAST (FINALE BANQUET)
+             ========================================================== -->
+        <div id="finaleScreen" style="display: none;" class="finale-container">
+            <div class="winner-crown">👑</div>
+            <h1 class="finale-title">The Royal Dinner Feast</h1>
+            <p style="font-size: 1.15rem; font-weight: 800; color: #57606f;">
+                The tournament has spoken! Here is tonight's official dinner order:
+            </p>
+
+            <!-- MVP Box -->
+            <div class="mvp-trophy-box" id="mvpBox">
+                <span>🏆</span> <span id="mvpText">Feast Champion: Alex</span>
+            </div>
+
+            <!-- Banquet Menu Board -->
+            <div class="banquet-menu-board" id="banquetMenuBoard">
+                <!-- Course rows -->
+            </div>
+
+            <!-- Finale Action Buttons -->
+            <div class="finale-actions">
+                <button type="button" onclick="copyOrderSummary()" style="background-color: var(--crave-indigo); flex: 1;">
+                    📋 Copy Order for Group Chat
+                </button>
+                <button type="button" onclick="resetToLobby()" style="background-color: var(--crave-emerald); flex: 1;">
+                    🔄 Play Again / New Table
+                </button>
+            </div>
+        </div>
+
     </div>
-
 </div>
+
+<!-- ==========================================================
+     ROUND WINNER POPUP MODAL
+     ========================================================== -->
+<div class="winner-overlay" id="roundWinnerModal">
+    <div class="winner-card">
+        <div class="winner-crown">👑</div>
+        <div style="font-size: 0.9rem; font-weight: 900; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.5px;" id="winnerCourseName">
+            Main Course Winner
+        </div>
+        <div class="winner-food-emoji" id="winnerEmoji">🍕</div>
+        <h2 class="winner-food-title" id="winnerTitle">Pepperoni Pizza</h2>
+        <div class="winner-player-tag" id="winnerPlayerTag">
+            🎉 Craved by Sam
+        </div>
+        <div>
+            <button type="button" id="nextCourseBtn" onclick="proceedToNextCourse()" style="background-color: var(--crave-amber); color: var(--ink); font-size: 1.25rem;">
+                ➡️ Proceed to Next Course
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Canvas Confetti Overlay -->
+<canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; display: none;"></canvas>
+
+<!-- Toast Notification -->
+<div class="toast-msg" id="toastMsg">Order copied to clipboard! ✨</div>
+
+<!-- CSRF Token for Backend Save -->
+{% csrf_token %}
+
+<!-- Server Config / Catalog Data -->
+{{ categories|json_script:"categoriesData" }}
+{{ food_catalog|json_script:"foodCatalogData" }}
+
+<script>
+/* ==========================================================================
+   CraveRoyale Core Engine
+   ========================================================================== */
+
+// --- 1. Audio Synthesizer (Web Audio API) ---
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.muted = localStorage.getItem('crave_muted') === 'true';
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+                this.ctx = new AudioContext();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freq, type = 'sine', duration = 0.1, gainVal = 0.15) {
+        if (this.muted) return;
+        try {
+            this.init();
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+    }
+
+    click() {
+        this.playTone(850, 'triangle', 0.04, 0.1);
+    }
+
+    hit() {
+        this.playTone(180, 'sawtooth', 0.15, 0.25);
+    }
+
+    horn() {
+        this.playTone(440, 'square', 0.25, 0.2);
+    }
+
+    buzzer() {
+        this.playTone(120, 'sawtooth', 0.35, 0.25);
+    }
+
+    fanfare() {
+        if (this.muted) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+            setTimeout(() => {
+                this.playTone(freq, 'triangle', 0.35, 0.2);
+            }, idx * 120);
+        });
+    }
+}
+
+const sounds = new SoundEngine();
+
+function toggleAudio() {
+    sounds.muted = !sounds.muted;
+    localStorage.setItem('crave_muted', sounds.muted);
+    updateAudioBtn();
+}
+
+function updateAudioBtn() {
+    const btn = document.getElementById('soundToggleBtn');
+    if (sounds.muted) {
+        btn.textContent = '🔇 Sound: OFF';
+        btn.style.background = '#dfe4ea';
+    } else {
+        btn.textContent = '🔊 Sound: ON';
+        btn.style.background = '#f1f2f6';
+    }
+}
+
+// --- 2. Confetti Particle System ---
+class ConfettiCannon {
+    constructor() {
+        this.canvas = document.getElementById('confettiCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.particles = [];
+        this.animId = null;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+    }
+
+    resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+    }
+
+    burst() {
+        this.resize();
+        this.canvas.style.display = 'block';
+        this.particles = [];
+        const colors = ['#ff4757', '#ffa502', '#2ed573', '#3742fa', '#7bed9f', '#ffbe76'];
+        for (let i = 0; i < 90; i++) {
+            this.particles.push({
+                x: this.canvas.width / 2,
+                y: this.canvas.height * 0.4,
+                w: Math.random() * 12 + 6,
+                h: Math.random() * 8 + 4,
+                vx: (Math.random() - 0.5) * 16,
+                vy: (Math.random() - 0.7) * 16,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 10,
+                opacity: 1
+            });
+        }
+        sounds.fanfare();
+        if (this.animId) cancelAnimationFrame(this.animId);
+        this.loop();
+    }
+
+    loop() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        let alive = false;
+        for (const p of this.particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35; // gravity
+            p.rotation += p.vRot;
+            p.opacity -= 0.009;
+
+            if (p.opacity > 0) {
+                alive = true;
+                this.ctx.save();
+                this.ctx.translate(p.x, p.y);
+                this.ctx.rotate((p.rotation * Math.PI) / 180);
+                this.ctx.fillStyle = p.color;
+                this.ctx.globalAlpha = Math.max(0, p.opacity);
+                this.ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                this.ctx.restore();
+            }
+        }
+        if (alive) {
+            this.animId = requestAnimationFrame(() => this.loop());
+        } else {
+            this.canvas.style.display = 'none';
+        }
+    }
+}
+
+const confetti = new ConfettiCannon();
+
+// --- 3. App State & Catalog Setup ---
+function safeParseJson(elementId, fallback = []) {
+    try {
+        const el = document.getElementById(elementId);
+        if (!el) return fallback;
+        let data = JSON.parse(el.textContent || '[]');
+        if (typeof data === 'string') {
+            data = JSON.parse(data);
+        }
+        return Array.isArray(data) ? data : fallback;
+    } catch (e) {
+        console.error('Error parsing ' + elementId, e);
+        return fallback;
+    }
+}
+
+const ALL_CATEGORIES = safeParseJson('categoriesData');
+const ALL_FOODS = safeParseJson('foodCatalogData');
+
+const PLAYER_AVATARS = ['🦊', '🐼', '🐱', '🦁', '🐻', '🐨', '🐯', '🐰'];
+const PLAYER_COLORS = ['#ff4757', '#3742fa', '#2ed573', '#ffa502', '#9b59b6', '#1abc9c', '#e67e22', '#34495e'];
+
+let gameState = {
+    tableName: "Tonight's Feast",
+    players: [
+        { id: 1, name: "{{ username|default:'Host' }}", avatar: '🦊', color: '#ff4757' },
+        { id: 2, name: 'Guest 1', avatar: '🐼', color: '#3742fa' }
+    ],
+    selectedCategoryIds: ['appetizer', 'main', 'drink', 'dessert'],
+    activeCourses: [], // filtered list of active categories
+    currentCourseIdx: 0,
+    currentCraverIdx: 0,
+    currentPlates: [], // plates placed for current course
+    selectedMinigame: 'random',
+    courseResults: [] // array of { category, winner_name, winner_emoji, winner_player, plates }
+};
+
+// Initialize on DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+    updateAudioBtn();
+    renderLobbyPlayers();
+    renderCourseToggles();
+});
+
+// --- 4. Lobby Configuration Functions ---
+function renderLobbyPlayers() {
+    const container = document.getElementById('playersGrid');
+    container.innerHTML = '';
+
+    gameState.players.forEach((player, index) => {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        card.innerHTML = `
+            <div class="player-avatar" style="background: ${player.color}22; border-color: ${player.color};">
+                ${player.avatar}
+            </div>
+            <span>${player.name}</span>
+            ${gameState.players.length > 2 ? `
+                <button type="button" class="remove-player-btn" onclick="removePlayer(${index})" title="Remove friend">✕</button>
+            ` : ''}
+        `;
+        container.appendChild(card);
+    });
+}
+
+function addPlayer() {
+    const input = document.getElementById('newPlayerInput');
+    const name = input.value.trim();
+    if (!name) return;
+
+    if (gameState.players.length >= 8) {
+        showToast("Maximum 8 dinner guests supported!");
+        return;
+    }
+
+    const nextIdx = gameState.players.length;
+    gameState.players.push({
+        id: Date.now(),
+        name: name,
+        avatar: PLAYER_AVATARS[nextIdx % PLAYER_AVATARS.length],
+        color: PLAYER_COLORS[nextIdx % PLAYER_COLORS.length]
+    });
+
+    input.value = '';
+    renderLobbyPlayers();
+    sounds.click();
+}
+
+function removePlayer(index) {
+    if (gameState.players.length <= 2) return;
+    gameState.players.splice(index, 1);
+    renderLobbyPlayers();
+    sounds.click();
+}
+
+function renderCourseToggles() {
+    const container = document.getElementById('coursesToggleGrid');
+    container.innerHTML = '';
+
+    ALL_CATEGORIES.forEach(cat => {
+        const isChecked = gameState.selectedCategoryIds.includes(cat.id);
+        const card = document.createElement('div');
+        card.className = `course-toggle-card ${isChecked ? 'checked' : ''}`;
+        card.onclick = (e) => {
+            if (e.target.tagName !== 'INPUT') {
+                const cb = card.querySelector('input');
+                cb.checked = !cb.checked;
+                toggleCourse(cat.id, cb.checked);
+            }
+        };
+
+        card.innerHTML = `
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCourse('${cat.id}', this.checked)">
+            <div>
+                <div class="course-title">${cat.emoji} ${cat.name}</div>
+                <div class="course-sub">${cat.subtitle}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function toggleCourse(catId, isChecked) {
+    if (isChecked) {
+        if (!gameState.selectedCategoryIds.includes(catId)) {
+            gameState.selectedCategoryIds.push(catId);
+        }
+    } else {
+        if (gameState.selectedCategoryIds.length <= 1) {
+            showToast("You need at least 1 course to play!");
+            renderCourseToggles();
+            return;
+        }
+        gameState.selectedCategoryIds = gameState.selectedCategoryIds.filter(id => id !== catId);
+    }
+    renderCourseToggles();
+    sounds.click();
+}
+
+function startTournament() {
+    const tableInput = document.getElementById('tableNameInput');
+    gameState.tableName = tableInput.value.trim() || "Tonight's Feast";
+    document.getElementById('displayTableName').textContent = gameState.tableName;
+
+    // Filter active categories in original defined order
+    gameState.activeCourses = ALL_CATEGORIES.filter(c => gameState.selectedCategoryIds.includes(c.id));
+    if (gameState.activeCourses.length === 0) {
+        showToast("Please choose at least 1 course!");
+        return;
+    }
+
+    gameState.currentCourseIdx = 0;
+    gameState.courseResults = [];
+
+    document.getElementById('lobbyScreen').style.display = 'none';
+    document.getElementById('courseStepper').style.display = 'flex';
+    document.getElementById('selectionScreen').style.display = 'block';
+
+    renderCourseStepper();
+    loadCategoryTurn();
+    sounds.horn();
+}
+
+// --- 5. Course Stepper Bar ---
+function renderCourseStepper() {
+    const stepper = document.getElementById('courseStepper');
+    stepper.innerHTML = '';
+
+    gameState.activeCourses.forEach((course, idx) => {
+        const chip = document.createElement('div');
+        let statusClass = '';
+        if (idx === gameState.currentCourseIdx) {
+            statusClass = 'active';
+        } else if (idx < gameState.currentCourseIdx) {
+            const result = gameState.courseResults.find(r => r.category === course.id);
+            statusClass = result && result.skipped ? 'skipped' : 'completed';
+        }
+        chip.className = `step-chip ${statusClass}`;
+        chip.innerHTML = `<span>${course.emoji}</span> <span>${course.name.split(' ')[0]}</span>`;
+        stepper.appendChild(chip);
+
+        if (idx < gameState.activeCourses.length - 1) {
+            const arrow = document.createElement('span');
+            arrow.className = 'step-arrow';
+            arrow.textContent = '➔';
+            stepper.appendChild(arrow);
+        }
+    });
+}
+
+// --- 6. Category Turn & Food Picker ---
+function loadCategoryTurn() {
+    const currentCourse = gameState.activeCourses[gameState.currentCourseIdx];
+    document.getElementById('currentCategoryTitle').textContent = `${currentCourse.emoji} ${currentCourse.name}`;
+    document.getElementById('currentCategorySub').textContent = currentCourse.subtitle;
+    document.getElementById('currentCategoryEmoji').textContent = currentCourse.emoji;
+
+    gameState.currentPlates = [];
+    gameState.currentCraverIdx = 0;
+    renderCraverChips();
+    filterFoodCatalog('all');
+    renderPlatesTray();
+    renderCourseStepper();
+}
+
+function renderCraverChips() {
+    const container = document.getElementById('craverPickerChips');
+    container.innerHTML = '';
+
+    gameState.players.forEach((player, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `picker-chip-btn ${idx === gameState.currentCraverIdx ? 'active' : ''}`;
+        btn.innerHTML = `${player.avatar} ${player.name}`;
+        btn.onclick = () => {
+            gameState.currentCraverIdx = idx;
+            renderCraverChips();
+            sounds.click();
+        };
+        container.appendChild(btn);
+    });
+}
+
+function filterFoodCatalog(filterTag) {
+    // Update active tab style
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.textContent.includes(filterTag) || (filterTag === 'all' && tab.textContent.includes('All')));
+    });
+
+    const currentCourse = gameState.activeCourses[gameState.currentCourseIdx];
+    const grid = document.getElementById('foodCatalogGrid');
+    grid.innerHTML = '';
+
+    let items = ALL_FOODS.filter(item => item.category === currentCourse.id);
+
+    // If tag filter applied
+    if (filterTag !== 'all') {
+        items = items.filter(item => (item.tag || '').toLowerCase() === filterTag.toLowerCase());
+    }
+
+    if (items.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; padding: 25px; color: #747d8c; font-weight: 800;">
+            No items matched for "${filterTag}". Try typing a custom craving below! ✍️
+        </div>`;
+        return;
+    }
+
+    items.forEach(food => {
+        const card = document.createElement('div');
+        card.className = 'food-card';
+        card.innerHTML = `
+            <div>
+                <div class="emoji">${food.emoji}</div>
+                <div class="food-name">${food.name}</div>
+            </div>
+            <div>
+                <span class="food-tag">#${food.tag || 'Yummy'}</span>
+            </div>
+        `;
+        card.onclick = () => addFoodPlate(food);
+        grid.appendChild(card);
+    });
+}
+
+function addFoodPlate(food) {
+    const craver = gameState.players[gameState.currentCraverIdx];
+    gameState.currentPlates.push({
+        id: Date.now() + Math.random(),
+        name: food.name,
+        emoji: food.emoji,
+        player: craver.name,
+        avatar: craver.avatar,
+        color: craver.color,
+        tag: food.tag || 'Dish'
+    });
+
+    sounds.click();
+    advanceToNextCraver();
+    renderPlatesTray();
+}
+
+function addCustomPlate() {
+    const input = document.getElementById('customDishInput');
+    const name = input.value.trim();
+    if (!name) return;
+
+    const emoji = document.getElementById('customEmojiSelect').value || '🍽️';
+    const craver = gameState.players[gameState.currentCraverIdx];
+
+    gameState.currentPlates.push({
+        id: Date.now() + Math.random(),
+        name: name,
+        emoji: emoji,
+        player: craver.name,
+        avatar: craver.avatar,
+        color: craver.color,
+        tag: 'Custom'
+    });
+
+    input.value = '';
+    sounds.click();
+    advanceToNextCraver();
+    renderPlatesTray();
+}
+
+function advanceToNextCraver() {
+    // Automatically cycle turn to next player for smooth couch co-op
+    gameState.currentCraverIdx = (gameState.currentCraverIdx + 1) % gameState.players.length;
+    renderCraverChips();
+}
+
+function removePlate(index) {
+    gameState.currentPlates.splice(index, 1);
+    renderPlatesTray();
+    sounds.click();
+}
+
+function renderPlatesTray() {
+    const container = document.getElementById('currentPlatesList');
+    container.innerHTML = '';
+
+    const count = gameState.currentPlates.length;
+    document.getElementById('plateCountLabel').textContent = count;
+
+    if (count === 0) {
+        container.innerHTML = `
+            <div style="color: #a4b0be; font-weight: 800; font-size: 0.95rem; padding: 10px;">
+                No cravings placed yet. Tap any food card above or type a custom dish!
+            </div>
+        `;
+    } else {
+        gameState.currentPlates.forEach((plate, idx) => {
+            const badge = document.createElement('div');
+            badge.className = 'plate-badge';
+            badge.innerHTML = `
+                <div class="plate-emoji">${plate.emoji}</div>
+                <div class="plate-info">
+                    <div class="plate-title">${plate.name}</div>
+                    <div class="plate-owner" style="color: ${plate.color};">${plate.avatar} ${plate.player}</div>
+                </div>
+                <button type="button" class="plate-delete-btn" onclick="removePlate(${idx})" title="Remove plate">✕</button>
+            `;
+            container.appendChild(badge);
+        });
+    }
+
+    const battleBtn = document.getElementById('startBattleBtn');
+    if (count >= 2) {
+        battleBtn.disabled = false;
+        battleBtn.style.opacity = '1';
+        battleBtn.textContent = '🔥 Start Food Battle!';
+    } else if (count === 1) {
+        battleBtn.disabled = false;
+        battleBtn.style.opacity = '1';
+        battleBtn.textContent = '👑 Only 1 Plate? Auto-Crown Champion!';
+    } else {
+        battleBtn.disabled = true;
+        battleBtn.style.opacity = '0.5';
+        battleBtn.textContent = '🔥 Add At Least 1-2 Cravings';
+    }
+}
+
+function selectMinigameMode(gameKey) {
+    gameState.selectedMinigame = gameKey;
+    document.querySelectorAll('.minigame-card-radio').forEach(card => {
+        card.classList.toggle('active', card.dataset.game === gameKey);
+    });
+    sounds.click();
+}
+
+function skipCurrentCategory() {
+    const currentCourse = gameState.activeCourses[gameState.currentCourseIdx];
+    gameState.courseResults.push({
+        category: currentCourse.id,
+        categoryName: currentCourse.name,
+        categoryEmoji: currentCourse.emoji,
+        skipped: true,
+        winner_name: 'Skipped',
+        winner_emoji: '⏭️',
+        winner_player: 'Group vote',
+        plates: []
+    });
+
+    showToast(`Skipped ${currentCourse.name}!`);
+    proceedToNextStepAfterRound();
+}
+
+// --- 7. Launch Minigame Handler ---
+function launchMinigame() {
+    const plates = gameState.currentPlates;
+    if (plates.length === 0) {
+        showToast("Please add at least one craving to battle!");
+        return;
+    }
+
+    // If only 1 plate was added, it automatically wins!
+    if (plates.length === 1) {
+        crownRoundWinner(plates[0]);
+        return;
+    }
+
+    // Determine minigame mode
+    let mode = gameState.selectedMinigame;
+    if (mode === 'random') {
+        const modes = ['roulette', 'battle', 'derby', 'cloche'];
+        mode = modes[Math.floor(Math.random() * modes.length)];
+    }
+
+    // Hide selection screen and show chosen arena
+    document.getElementById('selectionScreen').style.display = 'none';
+
+    if (mode === 'roulette') {
+        runRouletteGame(plates);
+    } else if (mode === 'battle') {
+        runBattleRoyaleGame(plates);
+    } else if (mode === 'derby') {
+        runDerbyGame(plates);
+    } else if (mode === 'cloche') {
+        runClocheGame(plates);
+    }
+}
+
+// ==========================================================================
+// MINIGAME 1: ROULETTE WHEEL
+// ==========================================================================
+let wheelAnimId = null;
+
+function runRouletteGame(plates) {
+    const arena = document.getElementById('rouletteArena');
+    arena.style.display = 'block';
+    document.getElementById('rouletteCommentary').textContent = "Spin the wheel to decide tonight's champion!";
+    document.getElementById('spinWheelBtn').disabled = false;
+    document.getElementById('spinWheelBtn').style.display = 'inline-block';
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#eab308'];
+
+    let currentAngle = 0;
+
+    function drawWheel(angle) {
+        const numSlices = plates.length;
+        const sliceAngle = (2 * Math.PI) / numSlices;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = cx - 8;
+
+        for (let i = 0; i < numSlices; i++) {
+            const startA = angle + i * sliceAngle;
+            const endA = startA + sliceAngle;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, startA, endA);
+            ctx.closePath();
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+
+            // Label text & emoji
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(startA + sliceAngle / 2);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.6)';
+            ctx.shadowBlur = 3;
+            ctx.font = 'bold 15px Nunito, sans-serif';
+
+            const plate = plates[i];
+            const text = `${plate.emoji} ${plate.name.length > 12 ? plate.name.substring(0, 11) + '..' : plate.name}`;
+            ctx.fillText(text, radius - 16, 5);
+            ctx.restore();
+        }
+    }
+
+    drawWheel(0);
+
+    window.spinWheelAction = function() {
+        const spinBtn = document.getElementById('spinWheelBtn');
+        spinBtn.disabled = true;
+        spinBtn.style.display = 'none';
+
+        document.getElementById('rouletteCommentary').textContent = "Wheel is spinning rapidly...";
+
+        let speed = Math.random() * 0.35 + 0.45; // initial angular velocity
+        let friction = 0.985;
+        let lastTickSector = -1;
+
+        function animateWheel() {
+            currentAngle += speed;
+            speed *= friction;
+
+            const sliceAngle = (2 * Math.PI) / plates.length;
+            // The top pointer is at angle -PI/2 (or 3PI/2)
+            const normalizedAngle = (1.5 * Math.PI - (currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            const currentSector = Math.floor(normalizedAngle / sliceAngle);
+
+            if (currentSector !== lastTickSector) {
+                sounds.click();
+                lastTickSector = currentSector;
+                // Animate pointer flick
+                const pointer = document.getElementById('wheelPointer');
+                pointer.style.transform = 'translateX(-50%) rotate(-15deg)';
+                setTimeout(() => pointer.style.transform = 'translateX(-50%) rotate(0deg)', 50);
+            }
+
+            drawWheel(currentAngle);
+
+            if (speed > 0.002) {
+                wheelAnimId = requestAnimationFrame(animateWheel);
+            } else {
+                cancelAnimationFrame(wheelAnimId);
+                const winnerIndex = currentSector;
+                const winner = plates[winnerIndex];
+                document.getElementById('rouletteCommentary').textContent = `🎉 The wheel stopped on: ${winner.emoji} ${winner.name}!`;
+
+                setTimeout(() => {
+                    arena.style.display = 'none';
+                    crownRoundWinner(winner);
+                }, 1200);
+            }
+        }
+
+        animateWheel();
+    };
+}
+
+// ==========================================================================
+// MINIGAME 2: BATTLE ROYALE DUEL ARENA
+// ==========================================================================
+function runBattleRoyaleGame(plates) {
+    const arena = document.getElementById('battleArena');
+    arena.style.display = 'block';
+
+    const logBox = document.getElementById('battleCombatLog');
+    logBox.innerHTML = `[Arena Announcer]: Battle Royale bracket begins with ${plates.length} contenders!`;
+
+    // Tournament elimination bracket
+    let contenders = [...plates];
+
+    function fightNextPair() {
+        if (contenders.length === 1) {
+            // Champion crowned!
+            setTimeout(() => {
+                arena.style.display = 'none';
+                crownRoundWinner(contenders[0]);
+            }, 1000);
+            return;
+        }
+
+        const f1 = contenders[0];
+        const f2 = contenders[1];
+
+        document.getElementById('fighter1Emoji').textContent = f1.emoji;
+        document.getElementById('fighter1Name').textContent = f1.name;
+        document.getElementById('fighter1Owner').textContent = `${f1.avatar} ${f1.player}`;
+        document.getElementById('fighter1Hp').style.width = '100%';
+        document.getElementById('fighter1Hp').classList.remove('low');
+        document.getElementById('fighterCard1').classList.remove('knocked-out');
+
+        document.getElementById('fighter2Emoji').textContent = f2.emoji;
+        document.getElementById('fighter2Name').textContent = f2.name;
+        document.getElementById('fighter2Owner').textContent = `${f2.avatar} ${f2.player}`;
+        document.getElementById('fighter2Hp').style.width = '100%';
+        document.getElementById('fighter2Hp').classList.remove('low');
+        document.getElementById('fighterCard2').classList.remove('knocked-out');
+
+        document.getElementById('battleCommentary').textContent = `Matchup: ${f1.emoji} ${f1.name} VS ${f2.emoji} ${f2.name}!`;
+
+        let hp1 = 100;
+        let hp2 = 100;
+
+        const attacks = [
+            'unleashed a sizzling flavor strike!',
+            'landed an extra savory critical hit!',
+            'countered with a mouth-watering combo!',
+            'threw a spicy wave of flavor!',
+            'delivered a crispy crunch tackle!'
+        ];
+
+        function duelTurn() {
+            // Randomly choose attacker
+            const attacker = Math.random() < 0.5 ? 1 : 2;
+            const dmg = Math.floor(Math.random() * 25) + 20;
+            const atkPhrase = attacks[Math.floor(Math.random() * attacks.length)];
+
+            if (attacker === 1) {
+                hp2 = Math.max(0, hp2 - dmg);
+                document.getElementById('fighterCard1').classList.add('attack-left');
+                setTimeout(() => document.getElementById('fighterCard1').classList.remove('attack-left'), 300);
+
+                document.getElementById('fighterCard2').classList.add('damaged');
+                setTimeout(() => document.getElementById('fighterCard2').classList.remove('damaged'), 400);
+
+                const hpBar = document.getElementById('fighter2Hp');
+                hpBar.style.width = `${hp2}%`;
+                if (hp2 < 35) hpBar.classList.add('low');
+
+                logBox.innerHTML = `<div>💥 <strong>${f1.name}</strong> ${atkPhrase} (-${dmg} HP)</div>` + logBox.innerHTML;
+                sounds.hit();
+            } else {
+                hp1 = Math.max(0, hp1 - dmg);
+                document.getElementById('fighterCard2').classList.add('attack-right');
+                setTimeout(() => document.getElementById('fighterCard2').classList.remove('attack-right'), 300);
+
+                document.getElementById('fighterCard1').classList.add('damaged');
+                setTimeout(() => document.getElementById('fighterCard1').classList.remove('damaged'), 400);
+
+                const hpBar = document.getElementById('fighter1Hp');
+                hpBar.style.width = `${hp1}%`;
+                if (hp1 < 35) hpBar.classList.add('low');
+
+                logBox.innerHTML = `<div>💥 <strong>${f2.name}</strong> ${atkPhrase} (-${dmg} HP)</div>` + logBox.innerHTML;
+                sounds.hit();
+            }
+
+            if (hp1 <= 0 || hp2 <= 0) {
+                // One knocked out
+                if (hp1 <= 0) {
+                    document.getElementById('fighterCard1').classList.add('knocked-out');
+                    logBox.innerHTML = `<div>👑 <strong>${f2.name}</strong> WINS THIS BOUT! K.O.!</div>` + logBox.innerHTML;
+                    // f2 survives, f1 eliminated
+                    contenders.splice(0, 1);
+                } else {
+                    document.getElementById('fighterCard2').classList.add('knocked-out');
+                    logBox.innerHTML = `<div>👑 <strong>${f1.name}</strong> WINS THIS BOUT! K.O.!</div>` + logBox.innerHTML;
+                    // f1 survives, f2 eliminated
+                    contenders.splice(1, 1);
+                }
+                sounds.fanfare();
+                setTimeout(fightNextPair, 1600);
+            } else {
+                setTimeout(duelTurn, 750);
+            }
+        }
+
+        setTimeout(duelTurn, 900);
+    }
+
+    fightNextPair();
+}
+
+// ==========================================================================
+// MINIGAME 3: FOOD DERBY SPRINT
+// ==========================================================================
+function runDerbyGame(plates) {
+    const arena = document.getElementById('derbyArena');
+    arena.style.display = 'block';
+
+    const track = document.getElementById('derbyTrackContainer');
+    track.innerHTML = '';
+
+    const racers = plates.map((p, idx) => ({
+        plate: p,
+        idx: idx,
+        progress: 0,
+        speed: Math.random() * 0.4 + 0.3
+    }));
+
+    racers.forEach(r => {
+        const lane = document.createElement('div');
+        lane.className = 'derby-lane';
+        lane.innerHTML = `
+            <div class="lane-racer-meta">
+                ${r.plate.emoji} ${r.plate.name}
+            </div>
+            <div class="lane-field" id="field-${r.idx}">
+                <div class="derby-finish-line"></div>
+                <div class="derby-runner" id="runner-${r.idx}">
+                    <span>${r.plate.emoji}</span>
+                    <span class="derby-boost-fx" id="boost-${r.idx}" style="display: none;">🔥</span>
+                </div>
+            </div>
+        `;
+        track.appendChild(lane);
+    });
+
+    const commentary = document.getElementById('derbyCommentary');
+    commentary.textContent = "3... 2... 1... GO!";
+    sounds.horn();
+
+    let derbyAnimId = null;
+    let raceFinished = false;
+
+    function derbyStep() {
+        if (raceFinished) return;
+
+        racers.forEach(r => {
+            // Speed fluctuations and random speed boosts
+            r.progress += r.speed;
+            if (Math.random() < 0.05) {
+                r.speed += (Math.random() - 0.45) * 0.4;
+                r.speed = Math.max(0.2, Math.min(1.4, r.speed));
+
+                const boostIcon = document.getElementById(`boost-${r.idx}`);
+                if (boostIcon) {
+                    boostIcon.style.display = r.speed > 0.8 ? 'inline' : 'none';
+                }
+            }
+
+            const runnerEl = document.getElementById(`runner-${r.idx}`);
+            if (runnerEl) {
+                // Max progress is around 85% before crossing finish line
+                runnerEl.style.left = `${Math.min(88, r.progress)}%`;
+            }
+
+            if (r.progress >= 85 && !raceFinished) {
+                raceFinished = true;
+                cancelAnimationFrame(derbyAnimId);
+                commentary.textContent = `🏁 PHOTO FINISH! Winner: ${r.plate.emoji} ${r.plate.name}!`;
+                sounds.fanfare();
+
+                setTimeout(() => {
+                    arena.style.display = 'none';
+                    crownRoundWinner(r.plate);
+                }, 1500);
+            }
+        });
+
+        if (!raceFinished) {
+            derbyAnimId = requestAnimationFrame(derbyStep);
+        }
+    }
+
+    setTimeout(() => {
+        derbyStep();
+    }, 600);
+}
+
+// ==========================================================================
+// MINIGAME 4: MYSTERY CLOCHE (RUSSIAN ROULETTE)
+// ==========================================================================
+function runClocheGame(plates) {
+    const arena = document.getElementById('clocheArena');
+    arena.style.display = 'block';
+
+    const table = document.getElementById('clocheBanquetTable');
+    table.innerHTML = '';
+
+    const cloches = plates.map((p, idx) => ({
+        plate: p,
+        idx: idx,
+        eliminated: false
+    }));
+
+    cloches.forEach(c => {
+        const station = document.createElement('div');
+        station.className = 'cloche-station';
+        station.id = `cloche-station-${c.idx}`;
+        station.innerHTML = `
+            <div class="cloche-cover" id="cover-${c.idx}">🛎️</div>
+            <div class="cloche-dish-reveal" id="reveal-${c.idx}">
+                <div style="font-size: 1.8rem;">❓</div>
+                <div style="font-weight: 800; font-size: 0.8rem;">Hidden</div>
+            </div>
+        `;
+        table.appendChild(station);
+    });
+
+    const commentary = document.getElementById('clocheCommentary');
+    commentary.textContent = "The Chef inspects the banquet table... Preparing to eliminate dishes!";
+
+    // Randomize elimination order until only one plate survives
+    const shuffledIdxs = cloches.map(c => c.idx).sort(() => Math.random() - 0.5);
+    const winningIdx = shuffledIdxs.pop(); // The last one standing
+
+    let elimStep = 0;
+
+    function nextElimination() {
+        if (elimStep < shuffledIdxs.length) {
+            const currentElimIdx = shuffledIdxs[elimStep];
+            const targetCloche = cloches.find(c => c.idx === currentElimIdx);
+
+            commentary.textContent = `Chef lifts cloche #${elimStep + 1}...`;
+            sounds.click();
+
+            setTimeout(() => {
+                const cover = document.getElementById(`cover-${currentElimIdx}`);
+                const reveal = document.getElementById(`reveal-${currentElimIdx}`);
+
+                if (cover && reveal) {
+                    cover.classList.add('lifted');
+                    cover.textContent = '💨';
+                    reveal.classList.add('eliminated');
+                    reveal.innerHTML = `
+                        <div style="font-size: 1.8rem;">${targetCloche.plate.emoji}</div>
+                        <div style="font-weight: 900; font-size: 0.8rem;">86'D!</div>
+                    `;
+                }
+                sounds.buzzer();
+                commentary.textContent = `❌ ${targetCloche.plate.emoji} ${targetCloche.plate.name} has been 86'd from the kitchen!`;
+
+                elimStep++;
+                setTimeout(nextElimination, 1400);
+            }, 700);
+        } else {
+            // Reveal champion!
+            commentary.textContent = `👑 Revealing the ultimate golden feast platter...`;
+            setTimeout(() => {
+                const winnerCloche = cloches.find(c => c.idx === winningIdx);
+                const cover = document.getElementById(`cover-${winningIdx}`);
+                const reveal = document.getElementById(`reveal-${winningIdx}`);
+
+                if (cover && reveal) {
+                    cover.classList.add('lifted');
+                    cover.textContent = '✨';
+                    reveal.classList.add('champion');
+                    reveal.innerHTML = `
+                        <div style="font-size: 2rem;">${winnerCloche.plate.emoji}</div>
+                        <div style="font-weight: 900; font-size: 0.85rem; color: #d63031;">CHAMPION!</div>
+                    `;
+                }
+
+                sounds.fanfare();
+                commentary.textContent = `🏆 ${winnerCloche.plate.emoji} ${winnerCloche.plate.name} SURVIVED THE BANQUET!`;
+
+                setTimeout(() => {
+                    arena.style.display = 'none';
+                    crownRoundWinner(winnerCloche.plate);
+                }, 1600);
+            }, 900);
+        }
+    }
+
+    setTimeout(nextElimination, 1200);
+}
+
+// ==========================================================================
+// ROUND WINNER & PROGRESSION
+// ==========================================================================
+function crownRoundWinner(plate) {
+    const currentCourse = gameState.activeCourses[gameState.currentCourseIdx];
+
+    gameState.courseResults.push({
+        category: currentCourse.id,
+        categoryName: currentCourse.name,
+        categoryEmoji: currentCourse.emoji,
+        skipped: false,
+        winner_name: plate.name,
+        winner_emoji: plate.emoji,
+        winner_player: plate.player,
+        plates: gameState.currentPlates
+    });
+
+    // Populate and show round winner modal
+    document.getElementById('winnerCourseName').textContent = `${currentCourse.emoji} ${currentCourse.name} Champion`;
+    document.getElementById('winnerEmoji').textContent = plate.emoji;
+    document.getElementById('winnerTitle').textContent = plate.name;
+    document.getElementById('winnerPlayerTag').textContent = `🎉 Craved by ${plate.player}!`;
+
+    const isLast = (gameState.currentCourseIdx === gameState.activeCourses.length - 1);
+    const nextBtn = document.getElementById('nextCourseBtn');
+    if (isLast) {
+        nextBtn.textContent = '🏆 Crown The Grand Dinner Feast!';
+    } else {
+        const nextCourse = gameState.activeCourses[gameState.currentCourseIdx + 1];
+        nextBtn.textContent = `➡️ Proceed to Next Course: ${nextCourse.name.split(' ')[0]} ${nextCourse.emoji}`;
+    }
+
+    document.getElementById('roundWinnerModal').style.display = 'flex';
+    confetti.burst();
+}
+
+function proceedToNextCourse() {
+    document.getElementById('roundWinnerModal').style.display = 'none';
+    proceedToNextStepAfterRound();
+}
+
+function proceedToNextStepAfterRound() {
+    gameState.currentCourseIdx++;
+
+    if (gameState.currentCourseIdx < gameState.activeCourses.length) {
+        // Next course
+        document.getElementById('selectionScreen').style.display = 'block';
+        loadCategoryTurn();
+    } else {
+        // All courses completed! Show Finale
+        document.getElementById('courseStepper').style.display = 'none';
+        document.getElementById('selectionScreen').style.display = 'none';
+        showGrandFinale();
+    }
+}
+
+// ==========================================================================
+// GRAND ROYAL FEAST (FINALE SCREEN)
+// ==========================================================================
+function showGrandFinale() {
+    const finaleScreen = document.getElementById('finaleScreen');
+    finaleScreen.style.display = 'block';
+
+    const menuBoard = document.getElementById('banquetMenuBoard');
+    menuBoard.innerHTML = '';
+
+    // Calculate MVP (which player won the most courses)
+    const playerWins = {};
+    gameState.players.forEach(p => playerWins[p.name] = 0);
+
+    gameState.courseResults.forEach(res => {
+        if (!res.skipped && res.winner_player) {
+            playerWins[res.winner_player] = (playerWins[res.winner_player] || 0) + 1;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'banquet-item-row';
+        row.innerHTML = `
+            <div class="banquet-item-meta">
+                <div class="banquet-item-emoji">${res.winner_emoji}</div>
+                <div>
+                    <div class="banquet-course-name">${res.categoryName}</div>
+                    <div class="banquet-dish-name">${res.winner_name}</div>
+                </div>
+            </div>
+            <div style="font-weight: 800; font-size: 0.95rem; color: #3742fa;">
+                ${res.skipped ? '—' : `Craved by ${res.winner_player}`}
+            </div>
+        `;
+        menuBoard.appendChild(row);
+    });
+
+    let topPlayer = '';
+    let maxWins = -1;
+    for (const [pName, count] of Object.entries(playerWins)) {
+        if (count > maxWins) {
+            maxWins = count;
+            topPlayer = pName;
+        }
+    }
+
+    if (topPlayer && maxWins > 0) {
+        document.getElementById('mvpText').textContent = `Feast MVP: ${topPlayer} (Won ${maxWins} ${maxWins === 1 ? 'course' : 'courses'}!)`;
+    } else {
+        document.getElementById('mvpBox').style.display = 'none';
+    }
+
+    confetti.burst();
+    saveSessionToBackend();
+}
+
+function copyOrderSummary() {
+    let orderText = `🍔 CraveRoyale Tonight's Feast 👑\nTable: "${gameState.tableName}"\n\n`;
+
+    gameState.courseResults.forEach(res => {
+        if (res.skipped) {
+            orderText += `• ${res.categoryEmoji} ${res.categoryName}: [Skipped]\n`;
+        } else {
+            orderText += `• ${res.categoryEmoji} ${res.categoryName}: ${res.winner_name} (${res.winner_player})\n`;
+        }
+    });
+
+    orderText += `\nDecided with CraveRoyale! 🍽️`;
+
+    navigator.clipboard.writeText(orderText).then(() => {
+        showToast("Dinner Order copied to clipboard! 📋✨");
+    }).catch(() => {
+        showToast("Could not copy text. Please select manually!");
+    });
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toastMsg');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => {
+        toast.style.display = 'none';
+    }, 2800);
+}
+
+function resetToLobby() {
+    document.getElementById('finaleScreen').style.display = 'none';
+    document.getElementById('courseStepper').style.display = 'none';
+    document.getElementById('lobbyScreen').style.display = 'block';
+    gameState.currentCourseIdx = 0;
+    gameState.courseResults = [];
+    gameState.currentPlates = [];
+    renderLobbyPlayers();
+    renderCourseToggles();
+}
+
+// Background session saver (for logged-in users)
+function saveSessionToBackend() {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+    if (!csrfToken) return;
+
+    fetch('{% url "game:save_session" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({
+            tableName: gameState.tableName,
+            players: gameState.players.map(p => p.name),
+            courses: gameState.courseResults
+        })
+    }).then(res => res.json()).then(data => {
+        if (data.status === 'success') {
+            console.log("Feast session saved to Supabase:", data);
+        }
+    }).catch(err => {
+        console.warn("Session could not be persisted to backend:", err);
+    });
+}
+</script>
 {% endblock content %}

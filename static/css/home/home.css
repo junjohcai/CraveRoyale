@@ -1,4 +1,138 @@
-/* Home feature specific styles */
-.landing-container {
-    max-width: 600px !important;
+/* ==========================================================================
+   CraveRoyale - Home & Landing Styles
+   Clean, playful, and high-energy
+   ========================================================================== */
+
+.landing-box {
+    max-width: 640px !important;
+    margin: 50px auto !important;
+    text-align: center;
+    position: relative;
+}
+
+.landing-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 2px solid #0f172a;
+    border-radius: var(--radius-pill);
+    padding: 6px 16px;
+    font-weight: 900;
+    font-size: 0.9rem;
+    box-shadow: 2px 2px 0 #0f172a;
+    margin-bottom: 20px;
+}
+
+.landing-title {
+    font-size: 2.8rem;
+    line-height: 1.15;
+    margin: 0 0 16px;
+    background: linear-gradient(135deg, #f43f5e 0%, #fb923c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 1000;
+    letter-spacing: -1px;
+}
+
+.landing-desc {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: #475569;
+    font-weight: 700;
+    margin: 0 auto 30px;
+    max-width: 520px;
+}
+
+.landing-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 35px;
+    text-align: left;
+}
+
+.feat-pill {
+    background: #f8fafc;
+    border: 2px solid #0f172a;
+    border-radius: 16px;
+    padding: 14px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 2px 2px 0 #0f172a;
+}
+
+.feat-icon {
+    font-size: 1.8rem;
+}
+
+.feat-pill strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.feat-pill span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    line-height: 1.2;
+}
+
+.landing-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.btn-hero-guest {
+    text-decoration: none;
+}
+
+.btn-guest-large {
+    background-color: var(--brand-accent) !important;
+    color: #0f172a !important;
+    font-size: 1.25rem !important;
+    padding: 16px 24px !important;
+}
+
+.btn-guest-large:hover {
+    background-color: var(--brand-accent-hover) !important;
+}
+
+.landing-auth-row {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-auth-login {
+    background-color: var(--brand-indigo) !important;
+    font-size: 1rem !important;
+    padding: 12px !important;
+}
+
+.btn-auth-login:hover {
+    background-color: var(--brand-indigo-hover) !important;
+}
+
+.btn-auth-register {
+    background-color: var(--brand-success) !important;
+    font-size: 1rem !important;
+    padding: 12px !important;
+}
+
+.btn-auth-register:hover {
+    background-color: var(--brand-success-hover) !important;
+}
+
+@media (max-width: 600px) {
+    .landing-title {
+        font-size: 2.2rem;
+    }
+    .landing-features {
+        grid-template-columns: 1fr;
+    }
 }
