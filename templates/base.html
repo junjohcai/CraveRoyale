@@ -16,13 +16,17 @@
             <a href="{% url 'home:home' %}">
                 <span>🍔</span>
                 <span>CraveRoyale</span>
+                <span class="nav-brand-badge">Party</span>
             </a>
         </div>
         <div class="nav-links">
             {% if user.is_authenticated %}
-            <a href="{% url 'game:play' %}" class="nav-cta-btn">🎮 Play Royale</a>
-            <span class="nav-user-greeting">Hi, <strong>{{ user.username }}</strong>!</span>
-            <a href="{% url 'user_settings:settings' %}">Settings</a>
+            <a href="{% url 'game:play' %}" class="nav-cta-btn">👑 Host Tournament</a>
+            <a href="{% url 'user_settings:settings' %}" class="nav-user-pill" title="Account & Preferences">
+                <span class="nav-avatar-mini">{{ user.username|first|upper }}</span>
+                <span class="nav-username">{{ user.username }}</span>
+            </a>
+            <a href="{% url 'user_settings:settings' %}" class="nav-link-btn" title="Settings">⚙️ Settings</a>
             {% else %}
             <a href="{% url 'game:guest_game' %}" class="nav-cta-btn">⚡ Play as Guest</a>
             <a href="{% url 'login:login' %}">Login</a>

@@ -1,34 +1,125 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home/home.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="container container-wide" style="max-width: 580px; text-align: center; padding: 42px 32px;">
-    <div style="position: relative; display: inline-block; margin-bottom: 20px;">
-        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" alt="Burger"
-            style="width: 130px; height: 130px; object-fit: cover; border: 3px solid var(--border-dark); border-radius: 50%; box-shadow: var(--shadow-tactile-lg);">
-        <span style="position: absolute; bottom: 0; right: 0; font-size: 2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">👑</span>
+<div class="dashboard-wrapper">
+    <!-- Hero Command Center Card -->
+    <div class="dashboard-hero-card">
+        <div class="dashboard-hero-header">
+            <div class="dashboard-status-tag">
+                <span class="status-dot"></span>
+                <span>Tournament Arena Ready</span>
+            </div>
+            <a href="{% url 'user_settings:settings' %}" class="nav-user-pill" style="text-decoration: none;">
+                <span class="nav-avatar-mini">{{ user.username|first|upper }}</span>
+                <span class="nav-username">Host Settings</span>
+            </a>
+        </div>
+
+        <div class="dashboard-greeting-row">
+            <div class="dashboard-avatar-large">
+                {{ user.username|first|upper }}
+            </div>
+            <div class="dashboard-greeting-meta">
+                <h1>Welcome, {{ user.username }}! 👑</h1>
+                <p>Ready to settle tonight's dinner debate with your squad?</p>
+            </div>
+        </div>
+
+        <!-- Big Launch CTA Banner -->
+        <div class="dashboard-cta-banner">
+            <div class="dashboard-cta-text">
+                <h3>The Dinner Table is Ready! 🍽️</h3>
+                <p>Pass this screen around, add everyone's cravings, and watch your food battle.</p>
+            </div>
+            <a href="{% url 'game:play' %}" style="text-decoration: none;">
+                <button type="button" class="btn-launch-tourney">
+                    👑 Host Tournament
+                </button>
+            </a>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="dashboard-stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">🏆</span>
+                <div class="stat-meta">
+                    <strong>{{ total_games|default:"0" }}</strong>
+                    <span>Feasts Decided</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🎲</span>
+                <div class="stat-meta">
+                    <strong>4</strong>
+                    <span>Minigame Modes</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">👥</span>
+                <div class="stat-meta">
+                    <strong>1–8</strong>
+                    <span>Party Guests</span>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <h1 style="font-size: 2.5rem; letter-spacing: -0.5px; margin: 0 0 10px; background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 1000;">
-        Welcome, {{ user.username }}!
-    </h1>
-    
-    <p style="font-size: 1.15rem; font-weight: 700; color: var(--ink-secondary); margin: 0 auto 30px; max-width: 440px; line-height: 1.5;">
-        Ready to host a dinner tournament and settle the food debate with your squad?
-    </p>
+    <!-- Quick Modes / Presets Bento -->
+    <h2 class="presets-section-title">
+        <span>⚡</span> Quick Game Presets:
+    </h2>
+    <div class="presets-grid">
+        <a href="{% url 'game:play' %}" class="preset-card">
+            <div>
+                <div class="preset-card-top">
+                    <span class="preset-emoji">👥</span>
+                    <span class="preset-title">Squad Feast</span>
+                </div>
+                <p class="preset-desc">Full 4-course banquet (Appetizers, Main, Drinks, and Dessert) for the whole group.</p>
+            </div>
+            <div>
+                <span class="preset-badge">Full Experience</span>
+            </div>
+        </a>
 
-    <!-- Quick action button -->
-    <div style="margin-bottom: 24px;">
-        <a href="{% url 'game:play' %}" style="text-decoration: none;">
-            <button type="button" style="background-color: var(--brand-accent); color: var(--ink-dark); font-size: 1.3rem; padding: 16px 24px;">
-                👑 Host a Dinner Tournament
-            </button>
+        <a href="{% url 'game:play' %}" class="preset-card">
+            <div>
+                <div class="preset-card-top">
+                    <span class="preset-emoji">🍷</span>
+                    <span class="preset-title">Date Night</span>
+                </div>
+                <p class="preset-desc">Fast-paced 2-player craving duel to effortlessly settle dinner for couples.</p>
+            </div>
+            <div>
+                <span class="preset-badge">2 Players</span>
+            </div>
+        </a>
+
+        <a href="{% url 'game:play' %}" class="preset-card">
+            <div>
+                <div class="preset-card-top">
+                    <span class="preset-emoji">🍔</span>
+                    <span class="preset-title">Main Course Clash</span>
+                </div>
+                <p class="preset-desc">Skip the sides and jump straight into deciding tonight's main meal.</p>
+            </div>
+            <div>
+                <span class="preset-badge">Quick Battle</span>
+            </div>
         </a>
     </div>
 
-    <!-- Quick tip box -->
-    <div style="background: #f8fafc; border: 2px solid #cbd5e1; border-radius: var(--radius-md); padding: 14px 18px; display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 700; color: var(--ink-secondary);">
-        <span>💡</span>
-        <span>Pass the device around or let the host enter everyone's cravings at the table!</span>
+    <!-- Quick Tip Box -->
+    <div class="dashboard-tip-card">
+        <span style="font-size: 1.4rem;">💡</span>
+        <span>
+            <strong>Party Tip:</strong> CraveRoyale runs on this device! Your friends don't need to create accounts — the host enters their names and cravings at the dinner table.
+        </span>
     </div>
 </div>
 {% endblock %}

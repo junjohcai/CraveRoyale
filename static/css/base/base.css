@@ -103,11 +103,74 @@ nav a:hover {
     background: #f1f5f9;
 }
 
-.nav-user-greeting {
+.nav-brand-badge {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1.5px solid var(--border-dark);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    box-shadow: 1px 1px 0 var(--border-dark);
+    margin-left: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.nav-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 4px 12px 4px 6px !important;
+    box-shadow: var(--shadow-tactile-sm);
+    color: var(--ink-dark) !important;
+    transition: all 0.12s ease;
+}
+
+.nav-user-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0 var(--border-dark);
+    background: #f8fafc !important;
+}
+
+.nav-avatar-mini {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border-dark);
+}
+
+.nav-username {
     font-weight: 800;
-    color: var(--ink-secondary);
-    font-size: 0.95rem;
-    margin-right: 6px;
+    font-size: 0.9rem;
+    color: var(--ink-dark);
+}
+
+.nav-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--ink-secondary) !important;
+    border-radius: var(--radius-pill);
+    padding: 6px 12px !important;
+    transition: all 0.12s ease;
+}
+
+.nav-link-btn:hover {
+    color: var(--ink-dark) !important;
+    background: #f1f5f9;
 }
 
 .nav-cta-btn {
@@ -116,6 +179,9 @@ nav a:hover {
     border: 2px solid var(--border-dark);
     box-shadow: var(--shadow-tactile-sm);
     font-weight: 900 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .nav-cta-btn:hover {

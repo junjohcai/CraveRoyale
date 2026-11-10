@@ -1,8 +1,9 @@
 /* ==========================================================================
-   CraveRoyale - Home & Landing Styles
+   CraveRoyale - Home & Dashboard Styles
    Clean, playful, and high-energy
    ========================================================================== */
 
+/* Landing Page Box */
 .landing-box {
     max-width: 640px !important;
     margin: 50px auto !important;
@@ -128,7 +129,281 @@
     background-color: var(--brand-success-hover) !important;
 }
 
+/* ==========================================================================
+   LOGGED-IN DASHBOARD HUB
+   ========================================================================== */
+.dashboard-wrapper {
+    max-width: 780px;
+    margin: 35px auto 60px;
+    padding: 0 16px;
+}
+
+.dashboard-hero-card {
+    background: var(--card-surface);
+    border: 3px solid var(--border-dark);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-tactile-lg);
+    padding: 32px 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+}
+
+.dashboard-hero-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.dashboard-status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ecfdf5;
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: #065f46;
+    box-shadow: var(--shadow-tactile-sm);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--brand-success);
+    box-shadow: 0 0 6px var(--brand-success);
+}
+
+.dashboard-greeting-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.dashboard-avatar-large {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 3px solid var(--border-dark);
+    background: linear-gradient(135deg, #f43f5e 0%, #fb923c 100%);
+    color: white;
+    font-size: 2.2rem;
+    font-weight: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-tactile);
+    flex-shrink: 0;
+}
+
+.dashboard-greeting-meta h1 {
+    font-size: 2.3rem;
+    margin: 0 0 4px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 1000;
+}
+
+.dashboard-greeting-meta p {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+}
+
+/* Big Hero CTA Banner */
+.dashboard-cta-banner {
+    background: linear-gradient(135deg, #fef3c7 0%, #fee2e2 100%);
+    border: 2.5px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-tactile);
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.dashboard-cta-text h3 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    color: var(--ink-dark);
+}
+
+.dashboard-cta-text p {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+}
+
+.btn-launch-tourney {
+    background-color: var(--brand-accent) !important;
+    color: var(--ink-dark) !important;
+    font-size: 1.25rem !important;
+    padding: 16px 28px !important;
+    width: auto !important;
+    white-space: nowrap;
+}
+
+.btn-launch-tourney:hover {
+    background-color: var(--brand-accent-hover) !important;
+}
+
+/* Stats Row */
+.dashboard-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--surface-soft);
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-tactile-sm);
+    text-align: left;
+}
+
+.stat-icon {
+    font-size: 2rem;
+}
+
+.stat-meta strong {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 1000;
+    color: var(--ink-dark);
+}
+
+.stat-meta span {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Quick Start Modes Bento */
+.presets-section-title {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--ink-dark);
+    text-align: left;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.presets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+.preset-card {
+    background: var(--card-surface);
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow-tactile);
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.preset-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-tactile-lg);
+    background: #fffbeb;
+}
+
+.preset-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.preset-emoji {
+    font-size: 2rem;
+}
+
+.preset-title {
+    font-weight: 900;
+    font-size: 1.05rem;
+    color: var(--ink-dark);
+}
+
+.preset-desc {
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.preset-badge {
+    margin-top: 12px;
+    display: inline-block;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 2px 10px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: var(--ink-secondary);
+}
+
+/* Quick Tip Box */
+.dashboard-tip-card {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    text-align: left;
+}
+
 @media (max-width: 600px) {
+    .dashboard-hero-card {
+        padding: 24px 18px;
+    }
+    .dashboard-greeting-row {
+        flex-direction: column;
+        text-align: center;
+    }
+    .btn-launch-tourney {
+        width: 100% !important;
+    }
     .landing-title {
         font-size: 2.2rem;
     }

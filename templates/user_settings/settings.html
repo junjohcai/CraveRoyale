@@ -1,45 +1,195 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user_settings/settings.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container-wide">
-    <!-- Back to Home Button -->
-    <div style="text-align: left; margin-bottom: 20px;">
-        <a href="{% url 'home:home' %}" style="text-decoration: none;">
-            <button type="button"
-                style="background-color: #747d8c; font-size: 0.9rem; padding: 6px 12px; width: auto;">← Back to
-                Home</button>
+<div class="settings-wrapper">
+    <!-- Header with Back Button and Title -->
+    <div class="settings-header-row">
+        <a href="{% url 'home:home' %}" class="settings-back-link">
+            <span>←</span> Back to Dashboard
         </a>
+        <h1 class="settings-title">⚙️ Settings</h1>
     </div>
 
-    <h2>Account Settings</h2>
+    <!-- Django Flash Messages (e.g. "Preferences saved!") -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="settings-alert">
+                <span>✨</span>
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endif %}
 
-    <!-- Link to Profile -->
-    <div style="margin-bottom: 25px; text-align: left;">
-        <p style="font-weight: 900; margin-bottom: 10px;">Manage Profile:</p>
-        <a href="{% url 'profiles:profile' %}" style="text-decoration: none;">
-            <button type="button" style="background-color: #3742fa; font-size: 1rem; padding: 10px;">View
-                Profile</button>
-        </a>
-    </div>
+    <form method="post" action="{% url 'user_settings:settings' %}">
+        {% csrf_token %}
 
-    <hr style="border: 2px solid #2f3542; margin: 25px 0;">
+        <div class="settings-grid">
+            <!-- 1. Profile Overview Card -->
+            <div class="settings-card">
+                <div>
+                    <div class="settings-card-header">
+                        <div class="settings-card-icon">👤</div>
+                        <div>
+                            <h2 class="settings-card-title">User Profile</h2>
+                            <p class="settings-card-desc">Your tournament host identity</p>
+                        </div>
+                    </div>
 
-    <!-- Preferences Section -->
-    <div style="margin-bottom: 25px; text-align: left;">
-        <label><input type="checkbox"> Enable Dark Mode</label><br>
-        <label><input type="checkbox" checked> Receive Email Notifications</label>
-    </div>
+                    <div class="profile-preview-row">
+                        <div class="profile-avatar-circle">
+                            {{ user.username|first|upper }}
+                        </div>
+                        <div class="profile-meta">
+                            <strong>{{ user.username }}</strong>
+                            <span>{{ user.email|default:"No email registered" }}</span>
+                        </div>
+                    </div>
+                </div>
 
-    <hr style="border: 2px solid #2f3542; margin: 25px 0;">
+                <div>
+                    <a href="{% url 'profiles:profile' %}" style="text-decoration: none;">
+                        <button type="button" class="btn-secondary" style="width: 100%;">
+                            ✏️ View Full Profile
+                        </button>
+                    </a>
+                </div>
+            </div>
 
-    <!-- Logout Action Button -->
-    <div style="text-align: left;">
-        <p style="font-weight: 900; margin-bottom: 10px;">Session:</p>
-        <form action="{% url 'login:logout' %}" method="post">
-            {% csrf_token %}
-            <button type="submit" style="background-color: #ff4757; font-size: 1rem; padding: 10px;">Log Out</button>
-        </form>
-    </div>
+            <!-- 2. App Preferences Card -->
+            <div class="settings-card">
+                <div>
+                    <div class="settings-card-header">
+                        <div class="settings-card-icon">🎨</div>
+                        <div>
+                            <h2 class="settings-card-title">Preferences</h2>
+                            <p class="settings-card-desc">Customize your interface and alerts</p>
+                        </div>
+                    </div>
+
+                    <!-- Dark Mode Toggle -->
+                    <div class="toggle-item">
+                        <div class="toggle-label-wrap">
+                            <span class="toggle-title">Dark Mode Theme</span>
+                            <span class="toggle-subtitle">Dim the lights for late night food battles</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" name="dark_mode" {% if settings.dark_mode %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Email Notifications Toggle -->
+                    <div class="toggle-item">
+                        <div class="toggle-label-wrap">
+                            <span class="toggle-title">Email Notifications</span>
+                            <span class="toggle-subtitle">Receive tournament recaps and updates</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" name="email_notifications" {% if settings.email_notifications %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <button type="submit" class="btn-save-settings">
+                        💾 Save Preferences
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Tournament Sound & Gameplay Info Card -->
+            <div class="settings-card">
+                <div>
+                    <div class="settings-card-header">
+                        <div class="settings-card-icon">🔊</div>
+                        <div>
+                            <h2 class="settings-card-title">Sound & Game Audio</h2>
+                            <p class="settings-card-desc">Web Audio synthesizer controls</p>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 0.95rem; line-height: 1.5; color: var(--ink-secondary); font-weight: 700; margin: 0 0 15px;">
+                        CraveRoyale uses pure in-browser synthesized sound effects (wheel ticks, fighting punches, race horns, and victory fanfare).
+                    </p>
+
+                    <div class="toggle-item" style="border-bottom: none; padding-top: 0;">
+                        <div class="toggle-label-wrap">
+                            <span class="toggle-title">Quick Sound Toggle</span>
+                            <span class="toggle-subtitle">You can also mute or unmute anytime during battle</span>
+                        </div>
+                        <button type="button" class="sound-toggle-btn" id="settingsSoundBtn" onclick="toggleSettingsAudio()" style="width: auto;">
+                            🔊 Sound: ON
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <a href="{% url 'game:play' %}" style="text-decoration: none;">
+                        <button type="button" style="background-color: var(--brand-accent); color: var(--ink-dark); width: 100%;">
+                            🎮 Go to Game Arena
+                        </button>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 4. Session & Sign Out Card -->
+            <div class="settings-card danger-card">
+                <div>
+                    <div class="settings-card-header" style="border-bottom-color: #fecdd3;">
+                        <div class="settings-card-icon" style="background: #fee2e2;">🚪</div>
+                        <div>
+                            <h2 class="settings-card-title">Session Management</h2>
+                            <p class="settings-card-desc">Sign out of this device</p>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 0.95rem; line-height: 1.5; color: var(--ink-secondary); font-weight: 700; margin: 0 0 15px;">
+                        Currently authenticated as <strong>{{ user.username }}</strong>. Ready to end your host session?
+                    </p>
+                </div>
+
+                <div>
+                    <form action="{% url 'login:logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-logout" style="width: 100%;">
+                            🚪 Log Out of CraveRoyale
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    updateSettingsAudioBtn();
+});
+
+function updateSettingsAudioBtn() {
+    const isMuted = localStorage.getItem('crave_muted') === 'true';
+    const btn = document.getElementById('settingsSoundBtn');
+    if (btn) {
+        if (isMuted) {
+            btn.textContent = '🔇 Sound: OFF';
+            btn.style.background = '#e2e8f0';
+        } else {
+            btn.textContent = '🔊 Sound: ON';
+            btn.style.background = '#fef3c7';
+        }
+    }
+}
+
+function toggleSettingsAudio() {
+    const isMuted = localStorage.getItem('crave_muted') === 'true';
+    localStorage.setItem('crave_muted', (!isMuted).toString());
+    updateSettingsAudioBtn();
+}
+</script>
 {% endblock %}
