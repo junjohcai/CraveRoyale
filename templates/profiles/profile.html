@@ -1,24 +1,229 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profiles/profile.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container" style="text-align: center; max-width: 600px; margin: 0 auto; padding: 20px;">
-
-    <h2>👤 User Profile</h2>
-    <p>Welcome to your profile page, <strong>{{ user.username }}</strong>!</p>
-
-    <div class="profile-card"
-        style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 25px;">
-        <p><strong>Username:</strong> {{ user.username }}</p>
-        <p><strong>Email:</strong> {{ user.email }}</p>
-    </div>
-
-    <!-- Added Back to Settings Button -->
-    <div style="text-align: center;">
-        <a href="{% url 'user_settings:settings' %}">
-            <button type="button" style="background-color: #ffa502; font-size: 1rem; padding: 10px 20px;">← Back to
-                Settings</button>
+<div class="profile-wrapper">
+    <!-- Header with Back Button and Title -->
+    <div class="profile-header-row">
+        <a href="{% url 'user_settings:settings' %}" class="profile-back-link">
+            <span>←</span> Back to Settings
         </a>
+        <h1 class="profile-title">👤 Chef Profile</h1>
     </div>
+
+    <!-- Django Flash Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="profile-alert {% if message.tags %}{{ message.tags }}{% else %}success{% endif %}">
+                <span>✨</span>
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'profiles:profile' %}" id="profileForm">
+        {% csrf_token %}
+        <input type="hidden" name="avatar" id="avatarDataInput" value="{{ profile.get_avatar }}">
+        <input type="hidden" name="clear_avatar" id="clearAvatarFlag" value="false">
+
+        <div class="profile-grid">
+            <!-- Left Card: Avatar & Picture Customizer -->
+            <div class="profile-card">
+                <div class="avatar-preview-box">
+                    <div class="avatar-frame" id="avatarFrame">
+                        {% if profile.get_avatar %}
+                            <img src="{{ profile.get_avatar }}" alt="Avatar" class="avatar-img-element" id="avatarImgPreview">
+                        {% else %}
+                            <span class="avatar-fallback-initial" id="avatarFallbackInitial">{{ user.username|first|upper }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Upload Image File Button -->
+                    <label class="btn-upload-file">
+                        <span>📷</span>
+                        <span>Upload Photo</span>
+                        <input type="file" id="filePickerInput" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+                    </label>
+
+                    <button type="button" onclick="clearAvatar()" style="background: none; border: none; box-shadow: none; color: var(--ink-muted); font-size: 0.8rem; cursor: pointer; text-decoration: underline; width: auto; padding: 4px;">
+                        Reset to default initial
+                    </button>
+                </div>
+
+                <!-- Foodie Preset Emojis -->
+                <div style="text-align: center;">
+                    <div class="avatar-presets-title">Or Pick a Foodie Badge:</div>
+                    <div class="avatar-presets-grid">
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🍔')">🍔</button>
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🍕')">🍕</button>
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🍜')">🍜</button>
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🌮')">🌮</button>
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🍣')">🍣</button>
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🍰')">🍰</button>
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🥑')">🥑</button>
+                        <button type="button" class="avatar-preset-btn" onclick="selectPresetEmoji('🥩')">🥩</button>
+                    </div>
+                </div>
+
+                <!-- Or Web Image URL -->
+                <div style="margin-top: 10px;">
+                    <label style="font-size: 0.85rem; color: var(--ink-muted);">Or paste image URL:</label>
+                    <input type="text" id="avatarUrlInput" placeholder="https://..." value="{% if profile.get_avatar and not profile.get_avatar|slice:':10' == 'data:image' %}{{ profile.get_avatar }}{% endif %}" oninput="handleUrlInput(this.value)" style="margin-bottom: 0; font-size: 0.85rem; padding: 8px 12px;">
+                </div>
+            </div>
+
+            <!-- Right Card: Name, Credentials & Password Change -->
+            <div class="profile-card">
+                <div style="border-bottom: 2px dashed #e2e8f0; margin-bottom: 20px; padding-bottom: 12px;">
+                    <h2 style="font-size: 1.3rem; margin: 0 0 4px; color: var(--ink-dark);">Host Identity</h2>
+                    <p style="font-size: 0.85rem; color: var(--ink-muted); margin: 0; font-weight: 700;">
+                        Your display name is shown to guests on tournament platters and feast summaries.
+                    </p>
+                </div>
+
+                <!-- Display Name (Separate from Username) -->
+                <div class="form-field-group">
+                    <label for="displayNameInput">Display Name (Public Name):</label>
+                    <input type="text" id="displayNameInput" name="display_name" value="{{ profile.full_name|default:user.first_name }}" placeholder="e.g. Jun Cai, Chef Alex..." maxlength="100">
+                    <span class="field-hint">The friendly name shown to everyone during dinner battles</span>
+                </div>
+
+                <!-- Locked Username -->
+                <div class="form-field-group">
+                    <label>Username (Login Handle):</label>
+                    <div class="read-only-badge">
+                        <span>@{{ user.username }}</span>
+                        <span style="font-size: 0.85rem; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 12px; font-weight: 800;" title="Username cannot be changed">🔒</span>
+                    </div>
+                    <span class="field-hint">Your permanent account username for logging in</span>
+                </div>
+
+                <!-- Registered Email -->
+                <div class="form-field-group">
+                    <label>Account Email:</label>
+                    <div class="read-only-badge">
+                        <span>{{ user.email|default:"No email registered" }}</span>
+                        <span style="font-size: 0.8rem; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 12px; font-weight: 800;">Protected</span>
+                    </div>
+                </div>
+
+                <!-- Change Password Subsection -->
+                <div style="border-top: 2px dashed #e2e8f0; margin-top: 22px; padding-top: 18px;">
+                    <h3 style="font-size: 1.15rem; margin: 0 0 4px; color: var(--ink-dark); display: flex; align-items: center; gap: 8px;">
+                        <span>🔒</span> Change Password
+                    </h3>
+                    <p style="font-size: 0.82rem; color: var(--ink-muted); margin: 0 0 14px; font-weight: 700;">
+                        Leave password fields blank if you only want to update your name or photo.
+                    </p>
+
+                    <div class="form-field-group">
+                        <label for="currentPasswordInput">Current Password:</label>
+                        <input type="password" id="currentPasswordInput" name="current_password" placeholder="Enter your current password...">
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="newPasswordInput">New Password:</label>
+                        <input type="password" id="newPasswordInput" name="new_password" placeholder="Enter new password (min. 8 characters)...">
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="confirmPasswordInput">Confirm New Password:</label>
+                        <input type="password" id="confirmPasswordInput" name="confirm_password" placeholder="Re-type new password...">
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div style="margin-top: 15px;">
+                    <button type="submit" class="btn-save-profile">
+                        💾 Save Profile Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
 </div>
-{% endblock content %}
+
+<script>
+// --- Client-side Avatar Handler ---
+function setAvatarPreview(content, isImage = true) {
+    const frame = document.getElementById('avatarFrame');
+    const hiddenInput = document.getElementById('avatarDataInput');
+    document.getElementById('clearAvatarFlag').value = 'false';
+    
+    if (isImage) {
+        frame.innerHTML = `<img src="${content}" alt="Avatar" class="avatar-img-element" id="avatarImgPreview">`;
+        hiddenInput.value = content;
+    } else {
+        frame.innerHTML = `<span class="avatar-fallback-emoji">${content}</span>`;
+        // Create an SVG data URL for the emoji so it persists as an image
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#fef3c7"/><text x="50%" y="62%" dominant-baseline="middle" text-anchor="middle" font-size="75">${content}</text></svg>`;
+        hiddenInput.value = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+}
+
+function selectPresetEmoji(emoji) {
+    setAvatarPreview(emoji, false);
+    document.getElementById('avatarUrlInput').value = '';
+}
+
+function handleUrlInput(url) {
+    url = url.trim();
+    if (url) {
+        setAvatarPreview(url, true);
+    }
+}
+
+function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            // Resize image to max 200x200 JPEG to keep data lightweight
+            const canvas = document.createElement('canvas');
+            const maxDim = 200;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+                if (width > maxDim) {
+                    height = Math.round((height * maxDim) / width);
+                    width = maxDim;
+                }
+            } else {
+                if (height > maxDim) {
+                    width = Math.round((width * maxDim) / height);
+                    height = maxDim;
+                }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            setAvatarPreview(compressedDataUrl, true);
+            document.getElementById('avatarUrlInput').value = '';
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearAvatar() {
+    const frame = document.getElementById('avatarFrame');
+    const initial = "{{ user.username|first|upper }}";
+    frame.innerHTML = `<span class="avatar-fallback-initial">${initial}</span>`;
+    document.getElementById('avatarDataInput').value = '';
+    document.getElementById('avatarUrlInput').value = '';
+    document.getElementById('clearAvatarFlag').value = 'true';
+}
+</script>
+{% endblock %}

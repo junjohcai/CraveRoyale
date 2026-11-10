@@ -8,3 +8,11 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+    def get_avatar(self):
+        """Returns the custom avatar URL, data URL, or empty string."""
+        if self.bio:
+            stripped = self.bio.strip()
+            if stripped.startswith(('http://', 'https://', 'data:image/', '/')):
+                return stripped
+        return ''

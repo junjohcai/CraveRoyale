@@ -1,8 +1,250 @@
-/* Profile specific styling */
-body {
-    background-color: #f7f1e3;
+/* ==========================================================================
+   CraveRoyale - Profile Page Styling
+   Modern, Clean & Professional yet Goofy & Fun Aesthetic
+   ========================================================================== */
+
+.profile-wrapper {
+    max-width: 820px;
+    margin: 35px auto 60px;
+    padding: 0 16px;
+}
+
+.profile-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.profile-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    border: 2px solid var(--border-dark);
+    box-shadow: var(--shadow-tactile-sm);
+    transition: all 0.12s ease;
+}
+
+.profile-back-link:hover {
+    background: #e2e8f0;
+    transform: translateY(-1px);
+}
+
+.profile-title {
+    font-size: 2.2rem;
+    letter-spacing: -0.5px;
+    margin: 0;
+    font-weight: 1000;
+    background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Success / Error alerts */
+.profile-alert {
+    padding: 12px 18px;
+    border-radius: var(--radius-md);
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-tactile-sm);
+    animation: popIn 0.3s ease;
+}
+
+.profile-alert.success {
+    background: #d1fae5;
+    border: 2px solid var(--brand-success);
+    color: #065f46;
+}
+
+.profile-alert.error {
+    background: #fee2e2;
+    border: 2px solid var(--brand-primary);
+    color: #991b1b;
+}
+
+/* Bento Grid */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    text-align: left;
 }
 
 .profile-card {
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    background: var(--card-surface);
+    border: 2.5px solid var(--border-dark);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-tactile);
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Avatar Preview Card */
+.avatar-preview-box {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.avatar-frame {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 3.5px solid var(--border-dark);
+    box-shadow: var(--shadow-tactile-lg);
+    margin: 0 auto 16px;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, #f43f5e 0%, #fb923c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-img-element {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar-fallback-initial {
+    font-size: 3.8rem;
+    font-weight: 1000;
+    color: white;
+    line-height: 1;
+}
+
+.avatar-fallback-emoji {
+    font-size: 4.5rem;
+    line-height: 1;
+}
+
+.btn-upload-file {
+    background-color: var(--surface-soft);
+    color: var(--ink-dark);
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow-tactile-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    margin-bottom: 12px;
+    transition: all 0.12s ease;
+}
+
+.btn-upload-file:hover {
+    background-color: #e2e8f0;
+    transform: translateY(-1px);
+}
+
+/* Foodie Avatar Presets Grid */
+.avatar-presets-title {
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.avatar-presets-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.avatar-preset-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 1.4rem;
+    border-radius: 12px;
+    border: 2px solid var(--border-dark);
+    background: var(--surface-soft);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0 var(--border-dark);
+    transition: all 0.12s ease;
+    padding: 0;
+}
+
+.avatar-preset-btn:hover {
+    transform: scale(1.12) rotate(4deg);
+    background: #fef3c7;
+}
+
+/* Form inputs & sections */
+.form-field-group {
+    margin-bottom: 18px;
+}
+
+.form-field-group label {
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+}
+
+.form-field-group input {
+    margin-bottom: 4px;
+}
+
+.field-hint {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+    display: block;
+}
+
+.read-only-badge {
+    background: #f1f5f9;
+    border: 2px solid #cbd5e1;
+    color: var(--ink-secondary);
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.btn-save-profile {
+    background-color: var(--brand-success);
+    color: white;
+    font-size: 1.2rem;
+    padding: 15px 24px;
+    border-radius: var(--radius-md);
+    margin-top: 10px;
+}
+
+.btn-save-profile:hover {
+    background-color: var(--brand-success-hover);
+}
+
+@media (max-width: 720px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
 }
