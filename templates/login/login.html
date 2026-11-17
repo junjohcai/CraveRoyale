@@ -6,7 +6,12 @@
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="container auth-container">
+    <div class="auth-back-row">
+        <a href="{% url 'home:home' %}" class="auth-back-pill" title="Return to Home">
+            <span class="back-arrow">←</span> Back to Home
+        </a>
+    </div>
     <h2 class="login-title">Login</h2>
 
     {% if error %}

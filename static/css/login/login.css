@@ -1,4 +1,43 @@
 /* Login specific styles */
+.auth-back-row {
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.auth-back-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px solid #0f172a !important;
+    border-radius: 9999px !important;
+    padding: 6px 16px !important;
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    box-shadow: 2px 2px 0 #0f172a !important;
+    transition: all 0.12s ease !important;
+    cursor: pointer !important;
+}
+
+.auth-back-pill:hover {
+    background: #f1f5f9 !important;
+    color: #f43f5e !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 3px 3px 0 #0f172a !important;
+}
+
+.auth-back-pill .back-arrow {
+    font-size: 1.1rem !important;
+    font-weight: 900 !important;
+    transition: transform 0.12s ease !important;
+}
+
+.auth-back-pill:hover .back-arrow {
+    transform: translateX(-3px) !important;
+}
+
 .login-title {
     font-size: 2.2rem;
     color: #ffa502;

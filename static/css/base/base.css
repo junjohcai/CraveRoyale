@@ -315,3 +315,56 @@ input[type="submit"]:active {
 .nav-btn:hover {
     background-color: var(--brand-accent-hover);
 }
+
+/* ==========================================================================
+   Universal Back Button / Link Component
+   Tactile 3D styling consistent with CraveRoyale fun aesthetic
+   ========================================================================== */
+.back-link,
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-dark);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: #ffffff;
+    border: 2px solid var(--border-dark);
+    box-shadow: var(--shadow-tactile-sm);
+    transition: all 0.12s ease;
+    cursor: pointer;
+    line-height: 1;
+    width: auto;
+}
+
+.back-link:hover,
+.btn-back:hover {
+    background: #f1f5f9;
+    color: var(--brand-primary);
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0 var(--border-dark);
+}
+
+.back-link:active,
+.btn-back:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--border-dark);
+}
+
+.back-link .arrow,
+.btn-back .arrow {
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1;
+    display: inline-block;
+    transition: transform 0.12s ease;
+}
+
+.back-link:hover .arrow,
+.btn-back:hover .arrow {
+    transform: translateX(-3px);
+}
+

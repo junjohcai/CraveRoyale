@@ -9,9 +9,14 @@
 <div class="profile-wrapper">
     <!-- Header with Back Button and Title -->
     <div class="profile-header-row">
-        <a href="{% url 'user_settings:settings' %}" class="profile-back-link">
-            <span>←</span> Back to Settings
-        </a>
+        <div class="profile-nav-actions">
+            <a href="{% url 'home:home' %}" class="back-link" title="Return to Dashboard">
+                <span class="arrow">←</span> Back to Dashboard
+            </a>
+            <a href="{% url 'user_settings:settings' %}" class="back-link profile-settings-btn" title="Go to Settings">
+                <span>⚙️</span> Settings
+            </a>
+        </div>
         <h1 class="profile-title">👤 Chef Profile</h1>
     </div>
 
@@ -136,9 +141,12 @@
                     </div>
                 </div>
 
-                <!-- Save Button -->
-                <div style="margin-top: 15px;">
-                    <button type="submit" class="btn-save-profile">
+                <!-- Save Button and Cancel -->
+                <div style="margin-top: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <a href="{% url 'home:home' %}" class="back-link" style="padding: 12px 20px; font-size: 1rem;">
+                        <span class="arrow">←</span> Cancel
+                    </a>
+                    <button type="submit" class="btn-save-profile" style="flex: 1; min-width: 200px;">
                         💾 Save Profile Changes
                     </button>
                 </div>

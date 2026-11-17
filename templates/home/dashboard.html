@@ -70,42 +70,42 @@
         <span>⚡</span> Quick Game Presets:
     </h2>
     <div class="presets-grid">
-        <a href="{% url 'game:play' %}" class="preset-card">
+        <a href="{% url 'game:play' %}?preset=squad" class="preset-card preset-card-squad">
             <div>
                 <div class="preset-card-top">
-                    <span class="preset-emoji">👥</span>
+                    <span class="preset-emoji">🎉</span>
                     <span class="preset-title">Squad Feast</span>
                 </div>
-                <p class="preset-desc">Full 4-course banquet (Appetizers, Main, Drinks, and Dessert) for the whole group.</p>
+                <p class="preset-desc">Full 5-course banquet with all midnight snacks & sides unlocked for the whole hungry crew.</p>
             </div>
             <div>
-                <span class="preset-badge">Full Experience</span>
+                <span class="preset-badge">5 Courses • Party Mode</span>
             </div>
         </a>
 
-        <a href="{% url 'game:play' %}" class="preset-card">
+        <a href="{% url 'game:play' %}?preset=datenight" class="preset-card preset-card-datenight">
             <div>
                 <div class="preset-card-top">
                     <span class="preset-emoji">🍷</span>
                     <span class="preset-title">Date Night</span>
                 </div>
-                <p class="preset-desc">Fast-paced 2-player craving duel to effortlessly settle dinner for couples.</p>
+                <p class="preset-desc">Candlelit 2-player romance duel with curated courses to effortlessly settle dinner for couples.</p>
             </div>
             <div>
-                <span class="preset-badge">2 Players</span>
+                <span class="preset-badge">2 Players • Romance</span>
             </div>
         </a>
 
-        <a href="{% url 'game:play' %}" class="preset-card">
+        <a href="{% url 'game:play' %}?preset=clash" class="preset-card preset-card-clash">
             <div>
                 <div class="preset-card-top">
-                    <span class="preset-emoji">🍔</span>
+                    <span class="preset-emoji">🥊</span>
                     <span class="preset-title">Main Course Clash</span>
                 </div>
-                <p class="preset-desc">Skip the sides and jump straight into deciding tonight's main meal.</p>
+                <p class="preset-desc">Skip sides and drinks straight into 1 sudden-death round deciding tonight's main meal.</p>
             </div>
             <div>
-                <span class="preset-badge">Quick Battle</span>
+                <span class="preset-badge">1 Round • Sudden Death</span>
             </div>
         </a>
     </div>

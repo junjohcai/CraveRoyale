@@ -2,6 +2,11 @@
 
 {% block content %}
 <div class="container" style="max-width: 600px;">
+    <div style="text-align: left; margin-bottom: 20px;">
+        <a href="{% url 'home:home' %}" class="back-link" title="Return to Dashboard">
+            <span class="arrow">←</span> Back to Dashboard
+        </a>
+    </div>
     <h1 style="font-size: 2.2rem; color: #ff4757; text-shadow: 3px 3px 0px #2f3542; margin-top: 0;">Game Lobby</h1>
     <p style="font-size: 1.1rem; font-weight: 900;">Session ID: #{{ session.id }} — Time to load up the plate!</p>
 

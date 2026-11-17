@@ -9,7 +9,12 @@ def play_game(request, is_guest=False):
     """
     Main tournament arena view.
     Loads category settings and food catalog for couch-play / single-device tournaments.
+    Supports specific gameplay presets: standard, squad, datenight, clash.
     """
+    preset = request.GET.get('preset', 'standard').lower().strip()
+    if preset not in ['standard', 'squad', 'datenight', 'clash']:
+        preset = 'standard'
+
     catalog = list(FOOD_CATALOG)
 
     # Safely incorporate any extra FoodItems added via Django Admin (if DB is accessible)
@@ -37,6 +42,7 @@ def play_game(request, is_guest=False):
         'username': request.user.username if request.user.is_authenticated else 'Host',
         'categories': DEFAULT_CATEGORIES,
         'food_catalog': catalog,
+        'preset': preset,
     }
     return render(request, 'game/game.html', context)
 

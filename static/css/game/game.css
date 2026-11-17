@@ -50,7 +50,7 @@
     overflow: hidden;
 }
 
-/* Top bar (Table info & Mute toggle) */
+/* Top bar (Back pill, Table info & Mute toggle) */
 .top-bar {
     display: flex;
     justify-content: space-between;
@@ -58,6 +58,49 @@
     margin-bottom: 24px;
     padding-bottom: 16px;
     border-bottom: 2px dashed #e2e8f0;
+    gap: 12px;
+}
+
+.game-back-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: #ffffff !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--radius-pill) !important;
+    padding: 6px 16px !important;
+    font-size: 0.9rem !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: all 0.12s ease !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+}
+
+.game-back-pill:hover {
+    background: #fee2e2 !important;
+    color: var(--crave-red) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 4px 4px 0 var(--ink) !important;
+}
+
+.game-back-pill:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 1px 1px 0 var(--ink) !important;
+}
+
+.game-back-pill .back-arrow {
+    font-size: 1.15rem !important;
+    font-weight: 900 !important;
+    display: inline-block !important;
+    line-height: 1 !important;
+    transition: transform 0.12s ease !important;
+}
+
+.game-back-pill:hover .back-arrow {
+    transform: translateX(-3px) !important;
 }
 
 .table-tag {
@@ -147,6 +190,41 @@
 /* ==========================================================================
    LOBBY SCREEN
    ========================================================================== */
+.lobby-nav-row {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 12px;
+}
+
+.lobby-actions-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+}
+
+.lobby-footer-back {
+    background: var(--surface-soft);
+    color: var(--ink-secondary);
+    padding: 14px 22px;
+    font-size: 1.05rem;
+}
+
+.lobby-footer-back:hover {
+    color: var(--crave-red);
+    background: #e2e8f0;
+}
+
+.btn-start-tourney {
+    flex: 1;
+    max-width: 440px;
+    background-color: var(--crave-emerald);
+    font-size: 1.35rem;
+    padding: 16px 32px;
+}
+
 .lobby-header {
     text-align: center;
     margin-bottom: 30px;
@@ -337,6 +415,31 @@
 /* ==========================================================================
    PLATE SELECTION PHASE (PER CATEGORY)
    ========================================================================== */
+.selection-nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px dashed #e2e8f0;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.selection-course-tag {
+    background: #fef3c7;
+    color: #92400e;
+    border: 2px solid var(--ink);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-weight: 900;
+    font-size: 0.88rem;
+    box-shadow: var(--shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .category-hero {
     background: linear-gradient(135deg, #fef3c7 0%, #fee2e2 100%);
     border: var(--border-main);
@@ -687,15 +790,32 @@
     display: flex;
     gap: 12px;
     margin-top: 24px;
+    align-items: stretch;
+}
+
+.btn-back-step {
+    background-color: var(--surface-soft);
+    color: var(--ink-secondary);
+    border: 2px solid var(--ink);
+    flex: 1;
+    font-size: 0.95rem;
+    box-shadow: var(--shadow-sm);
+    width: auto;
+}
+
+.btn-back-step:hover {
+    background-color: #e2e8f0;
+    color: var(--ink);
 }
 
 .btn-skip {
     background-color: var(--surface-soft);
     color: var(--ink-secondary);
     border: 2px solid #94a3b8;
-    width: 35%;
-    font-size: 1rem;
+    flex: 1;
+    font-size: 0.95rem;
     box-shadow: var(--shadow-sm);
+    width: auto;
 }
 
 .btn-skip:hover {
@@ -707,9 +827,10 @@
 .btn-battle {
     background-color: var(--crave-red);
     color: white;
-    width: 65%;
+    flex: 2;
     font-size: 1.25rem;
     box-shadow: var(--shadow-main);
+    width: auto;
 }
 
 .btn-battle:hover {
@@ -724,6 +845,24 @@
     padding: 10px 0;
     min-height: 480px;
     position: relative;
+}
+
+.minigame-nav-row {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 16px;
+}
+
+.minigame-back-btn {
+    background: var(--surface-soft);
+    color: var(--ink-secondary);
+    font-size: 0.88rem;
+    padding: 6px 14px;
+}
+
+.minigame-back-btn:hover {
+    background: #e2e8f0;
+    color: var(--ink);
 }
 
 .game-title-badge {
@@ -1248,8 +1387,9 @@
     .action-buttons-row {
         flex-direction: column;
     }
-    .btn-skip, .btn-battle {
+    .btn-skip, .btn-battle, .btn-back-step, .btn-start-tourney, .lobby-footer-back {
         width: 100%;
+        max-width: 100%;
     }
     .wheel-wrapper {
         width: 290px;
@@ -1267,3 +1407,138 @@
         max-width: 260px;
     }
 }
+
+/* ==========================================================================
+   PRESET THEMES (Custom visual atmosphere per preset mode)
+   ========================================================================== */
+.preset-theme-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+/* 1. SQUAD FEAST THEME (Festive Gold & Purple Party) */
+.theme-squad .arena-box {
+    border: 3px solid #7c3aed;
+    box-shadow: 8px 8px 0 #5b21b6;
+    background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
+}
+
+.theme-squad .table-tag {
+    background: #fef08a;
+    border: 2.5px solid #7e22ce;
+    color: #581c87;
+    box-shadow: 3px 3px 0 #7e22ce;
+}
+
+.theme-squad .lobby-header h1 {
+    background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.theme-squad .preset-theme-badge {
+    background: #ede9fe;
+    color: #6d28d9;
+    border: 2px solid #7c3aed;
+    box-shadow: 2.5px 2.5px 0 #7c3aed;
+}
+
+.theme-squad .category-hero {
+    background: linear-gradient(135deg, #fef08a 0%, #f3e8ff 100%);
+    border-color: #7c3aed;
+}
+
+.theme-squad #startTourneyBtn {
+    background-color: #7c3aed !important;
+}
+
+.theme-squad #startTourneyBtn:hover {
+    background-color: #6d28d9 !important;
+}
+
+/* 2. DATE NIGHT THEME (Romantic Rose-Gold & Candlelight) */
+.theme-datenight .arena-box {
+    border: 3px solid #e11d48;
+    box-shadow: 8px 8px 0 #9f1239;
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+}
+
+.theme-datenight .table-tag {
+    background: #ffe4e6;
+    border: 2.5px solid #be123c;
+    color: #881337;
+    box-shadow: 3px 3px 0 #be123c;
+}
+
+.theme-datenight .lobby-header h1 {
+    background: linear-gradient(135deg, #e11d48 0%, #f43f5e 50%, #be123c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.theme-datenight .preset-theme-badge {
+    background: #ffe4e6;
+    color: #9f1239;
+    border: 2px solid #e11d48;
+    box-shadow: 2.5px 2.5px 0 #e11d48;
+}
+
+.theme-datenight .category-hero {
+    background: linear-gradient(135deg, #ffe4e6 0%, #fce7f3 100%);
+    border-color: #e11d48;
+}
+
+.theme-datenight #startTourneyBtn {
+    background-color: #e11d48 !important;
+}
+
+.theme-datenight #startTourneyBtn:hover {
+    background-color: #be123c !important;
+}
+
+/* 3. MAIN COURSE CLASH THEME (Fiery Arcade Combat) */
+.theme-clash .arena-box {
+    border: 3px solid #dc2626;
+    box-shadow: 8px 8px 0 #7f1d1d;
+    background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
+}
+
+.theme-clash .table-tag {
+    background: #fed7aa;
+    border: 2.5px solid #b91c1c;
+    color: #7f1d1d;
+    box-shadow: 3px 3px 0 #b91c1c;
+}
+
+.theme-clash .lobby-header h1 {
+    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.theme-clash .preset-theme-badge {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 2px solid #dc2626;
+    box-shadow: 2.5px 2.5px 0 #dc2626;
+}
+
+.theme-clash .category-hero {
+    background: linear-gradient(135deg, #fed7aa 0%, #fee2e2 100%);
+    border-color: #dc2626;
+}
+
+.theme-clash #startTourneyBtn {
+    background-color: #ea580c !important;
+}
+
+.theme-clash #startTourneyBtn:hover {
+    background-color: #c2410c !important;
+}
+

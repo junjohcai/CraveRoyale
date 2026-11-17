@@ -378,6 +378,55 @@
     color: var(--ink-secondary);
 }
 
+/* Preset Card Distinct Themes */
+.preset-card-squad {
+    border-color: #7c3aed !important;
+    box-shadow: 4px 4px 0 #6d28d9 !important;
+}
+
+.preset-card-squad:hover {
+    background: #faf5ff !important;
+    box-shadow: 6px 6px 0 #6d28d9 !important;
+}
+
+.preset-card-squad .preset-badge {
+    background: #ede9fe !important;
+    color: #6d28d9 !important;
+    border-color: #7c3aed !important;
+}
+
+.preset-card-datenight {
+    border-color: #e11d48 !important;
+    box-shadow: 4px 4px 0 #9f1239 !important;
+}
+
+.preset-card-datenight:hover {
+    background: #fff1f2 !important;
+    box-shadow: 6px 6px 0 #9f1239 !important;
+}
+
+.preset-card-datenight .preset-badge {
+    background: #ffe4e6 !important;
+    color: #9f1239 !important;
+    border-color: #e11d48 !important;
+}
+
+.preset-card-clash {
+    border-color: #dc2626 !important;
+    box-shadow: 4px 4px 0 #7f1d1d !important;
+}
+
+.preset-card-clash:hover {
+    background: #fff7ed !important;
+    box-shadow: 6px 6px 0 #7f1d1d !important;
+}
+
+.preset-card-clash .preset-badge {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border-color: #dc2626 !important;
+}
+
 /* Quick Tip Box */
 .dashboard-tip-card {
     background: #f8fafc;

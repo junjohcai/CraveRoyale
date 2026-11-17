@@ -14,6 +14,20 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.profile-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.profile-settings-btn {
+    background: var(--surface-soft);
+    color: var(--ink-secondary);
 }
 
 .profile-back-link {
