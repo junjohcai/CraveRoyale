@@ -1542,3 +1542,21 @@
     background-color: #c2410c !important;
 }
 
+
+/* Inline alert for empty name on Add Friend */
+.add-player-alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff7ed;
+    border: 2px solid var(--crave-amber);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: #92400e;
+    box-shadow: var(--shadow-sm);
+    margin-top: 8px;
+    max-width: 420px;
+    animation: popIn 0.15s ease;
+}

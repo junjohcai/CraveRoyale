@@ -64,6 +64,9 @@
                 <input type="text" id="newPlayerInput" placeholder="Friend's Name (e.g. Sam, Sarah)..." maxlength="20" onkeypress="if(event.key==='Enter') addPlayer();">
                 <button type="button" class="btn-secondary" onclick="addPlayer()">+ Add Friend</button>
             </div>
+            <div id="addPlayerAlert" class="add-player-alert" style="display:none;">
+                <span>⚠️</span> <span>Type a name first before adding a friend!</span>
+            </div>
 
             <!-- Courses to Decide (Categories) -->
             <div class="section-label">
@@ -696,7 +699,7 @@ function renderLobbyPlayers() {
                 ${player.avatar}
             </div>
             <span>${player.name}</span>
-            ${gameState.players.length > 2 ? `
+            ${gameState.players.length > 1 ? `
                 <button type="button" class="remove-player-btn" onclick="removePlayer(${index})" title="Remove friend">✕</button>
             ` : ''}
         `;
@@ -706,8 +709,15 @@ function renderLobbyPlayers() {
 
 function addPlayer() {
     const input = document.getElementById('newPlayerInput');
+    const alertEl = document.getElementById('addPlayerAlert');
     const name = input.value.trim();
-    if (!name) return;
+    if (!name) {
+        alertEl.style.display = 'flex';
+        input.focus();
+        setTimeout(() => alertEl.style.display = 'none', 3000);
+        return;
+    }
+    alertEl.style.display = 'none';
 
     if (gameState.players.length >= 8) {
         showToast("Maximum 8 dinner guests supported!");
@@ -728,7 +738,7 @@ function addPlayer() {
 }
 
 function removePlayer(index) {
-    if (gameState.players.length <= 2) return;
+    if (gameState.players.length <= 1) return;
     gameState.players.splice(index, 1);
     renderLobbyPlayers();
     sounds.click();
