@@ -80,6 +80,45 @@
                 <!-- Dynamically populated from DEFAULT_CATEGORIES -->
             </div>
 
+            <!-- Table Rules & Pacing Settings Card -->
+            <div class="table-rules-box">
+                <div class="table-rules-header">
+                    <span class="table-rules-icon">⚙️</span>
+                    <div style="text-align: left;">
+                        <span class="table-rules-title">Table Rules & Pacing</span>
+                        <span class="table-rules-subtitle">Tailor craving limits and animation speed for your squad.</span>
+                    </div>
+                </div>
+
+                <div class="table-rules-grid">
+                    <!-- Rule 1: Max Cravings per Player -->
+                    <div class="rule-setting-col">
+                        <div class="rule-label-row">
+                            <span class="rule-label-main">🍽️ Max Cravings / Guest:</span>
+                            <span class="rule-label-hint" id="cravingsLimitHintText">2 per course</span>
+                        </div>
+                        <div class="rule-pills-row" id="cravingsPillGroup">
+                            <button type="button" class="rule-pill-btn" data-val="1" onclick="setMaxCravings(1)">1</button>
+                            <button type="button" class="rule-pill-btn active" data-val="2" onclick="setMaxCravings(2)">2</button>
+                            <button type="button" class="rule-pill-btn" data-val="3" onclick="setMaxCravings(3)">3</button>
+                            <button type="button" class="rule-pill-btn" data-val="unlimited" onclick="setMaxCravings('unlimited')">∞</button>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2: Game Speed Toggle -->
+                    <div class="rule-setting-col">
+                        <div class="rule-label-row">
+                            <span class="rule-label-main">⚡ Game Speed:</span>
+                            <span class="rule-label-hint" id="gameSpeedHintText">Normal Pace</span>
+                        </div>
+                        <button type="button" id="gameSpeedToggleBtn" class="game-speed-toggle-btn" onclick="toggleGameSpeed()">
+                            <span class="speed-toggle-label" id="speedToggleLabel">🎉 Standard (Party)</span>
+                            <span class="speed-toggle-knob"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Start Tournament Button -->
             <div style="margin-top: 28px;">
                 <button type="button" id="startTourneyBtn" onclick="startTournament()" style="background-color: var(--crave-emerald); font-size: 1.35rem; padding: 16px 32px;">
@@ -109,6 +148,12 @@
                 <div class="craver-picker-chips" id="craverPickerChips">
                     <!-- Chips for each player -->
                 </div>
+            </div>
+
+            <!-- Craver Limit Banner -->
+            <div class="craver-limit-banner" id="craverLimitBanner">
+                <span id="craverLimitText">🍽️ Each guest can submit up to 2 cravings for this course.</span>
+                <span class="craver-limit-badge" id="craverLimitBadge">2 per guest</span>
             </div>
 
             <!-- Filter Tags -->
@@ -636,12 +681,14 @@ let gameState = {
     tableName: currentPresetCfg.tableName,
     players: JSON.parse(JSON.stringify(currentPresetCfg.players)),
     selectedCategoryIds: [...currentPresetCfg.categories],
-    activeCourses: [], // filtered list of active categories
+    maxCravings: 2,          // 1, 2, 3, or 'unlimited'
+    gameSpeed: 'standard',   // 'standard' or 'fast'
+    activeCourses: [],
     currentCourseIdx: 0,
     currentCraverIdx: 0,
-    currentPlates: [], // plates placed for current course
+    currentPlates: [],
     selectedMinigame: 'random',
-    courseResults: [] // array of { category, winner_name, winner_emoji, winner_player, plates }
+    courseResults: []
 };
 
 // Initialize on DOM ready
@@ -807,6 +854,38 @@ function startTournament() {
     sounds.horn();
 }
 
+function setMaxCravings(limit) {
+    gameState.maxCravings = limit;
+
+    // Update active pill styling
+    document.querySelectorAll('#cravingsPillGroup .rule-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', String(btn.dataset.val) === String(limit));
+    });
+
+    // Update hint text
+    const hint = document.getElementById('cravingsLimitHintText');
+    if (hint) {
+        hint.textContent = limit === 'unlimited' ? 'Unlimited' : `${limit} per course`;
+    }
+    sounds.click();
+}
+
+function toggleGameSpeed() {
+    const isFast = gameState.gameSpeed === 'standard';
+    gameState.gameSpeed = isFast ? 'fast' : 'standard';
+
+    const btn = document.getElementById('gameSpeedToggleBtn');
+    const label = document.getElementById('speedToggleLabel');
+    const hint = document.getElementById('gameSpeedHintText');
+
+    if (btn) btn.classList.toggle('fast-active', isFast);
+    if (label) label.textContent = isFast ? '⚡ Turbo (Fast)' : '🎉 Standard (Party)';
+    if (hint) hint.textContent = isFast ? '2x Animation Speed' : 'Normal Pace';
+
+    sounds.click();
+}
+
+
 // --- 5. Course Stepper Bar ---
 function renderCourseStepper() {
     const stepper = document.getElementById('courseStepper');
@@ -835,6 +914,33 @@ function renderCourseStepper() {
 }
 
 // --- 6. Category Turn & Food Picker ---
+
+// Helper to count how many dishes a guest already placed this round
+function getPlayerPlateCount(playerName) {
+    return gameState.currentPlates.filter(p => p.player === playerName).length;
+}
+
+function canPlayerAddCraving(playerName) {
+    if (gameState.maxCravings === 'unlimited') return true;
+    return getPlayerPlateCount(playerName) < Number(gameState.maxCravings);
+}
+
+// Update the Phase 2 limit banner inside loadCategoryTurn()
+function updateCraverLimitBanner() {
+    const textEl = document.getElementById('craverLimitText');
+    const badgeEl = document.getElementById('craverLimitBadge');
+    if (!textEl || !badgeEl) return;
+
+    if (gameState.maxCravings === 'unlimited') {
+        textEl.textContent = '🍽️ Unlimited cravings enabled! Add as many dishes as you want.';
+        badgeEl.textContent = 'Unlimited';
+    } else {
+        textEl.textContent = `🍽️ Each guest can submit up to ${gameState.maxCravings} ${gameState.maxCravings === 1 ? 'craving' : 'cravings'} for this course.`;
+        badgeEl.textContent = `${gameState.maxCravings} per guest`;
+    }
+}
+
+
 function loadCategoryTurn() {
     const currentCourse = gameState.activeCourses[gameState.currentCourseIdx];
     document.getElementById('currentCategoryTitle').textContent = `${currentCourse.emoji} ${currentCourse.name}`;
@@ -854,15 +960,21 @@ function loadCategoryTurn() {
     renderCourseStepper();
 }
 
+
+// Replace renderCraverChips() with this version (shows counts + maxed state)
 function renderCraverChips() {
     const container = document.getElementById('craverPickerChips');
     container.innerHTML = '';
 
     gameState.players.forEach((player, idx) => {
+        const count = getPlayerPlateCount(player.name);
+        const isMaxed = gameState.maxCravings !== 'unlimited' && count >= Number(gameState.maxCravings);
+        const countLabel = gameState.maxCravings === 'unlimited' ? `${count}` : `${count}/${gameState.maxCravings}`;
+
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `picker-chip-btn ${idx === gameState.currentCraverIdx ? 'active' : ''}`;
-        btn.innerHTML = `${player.avatar} ${player.name}`;
+        btn.className = `picker-chip-btn ${idx === gameState.currentCraverIdx ? 'active' : ''} ${isMaxed ? 'chip-maxed' : ''}`;
+        btn.innerHTML = `${player.avatar} ${player.name} <span class="chip-count">${countLabel}</span>`;
         btn.onclick = () => {
             gameState.currentCraverIdx = idx;
             renderCraverChips();
@@ -871,7 +983,6 @@ function renderCraverChips() {
         container.appendChild(btn);
     });
 }
-
 function filterFoodCatalog(filterTag) {
     // Update active tab style
     document.querySelectorAll('.filter-tab').forEach(tab => {
@@ -915,6 +1026,12 @@ function filterFoodCatalog(filterTag) {
 
 function addFoodPlate(food) {
     const craver = gameState.players[gameState.currentCraverIdx];
+    if (!canPlayerAddCraving(craver.name)) {
+        showToast(`${craver.name} already reached the ${gameState.maxCravings}-craving limit!`);
+        sounds.buzzer();
+        return;
+    }
+
     gameState.currentPlates.push({
         id: Date.now() + Math.random(),
         name: food.name,
@@ -935,8 +1052,14 @@ function addCustomPlate() {
     const name = input.value.trim();
     if (!name) return;
 
-    const emoji = document.getElementById('customEmojiSelect').value || '🍽️';
     const craver = gameState.players[gameState.currentCraverIdx];
+    if (!canPlayerAddCraving(craver.name)) {
+        showToast(`${craver.name} already reached the ${gameState.maxCravings}-craving limit!`);
+        sounds.buzzer();
+        return;
+    }
+
+    const emoji = document.getElementById('customEmojiSelect').value || '🍽️';
 
     gameState.currentPlates.push({
         id: Date.now() + Math.random(),
@@ -952,6 +1075,10 @@ function addCustomPlate() {
     sounds.click();
     advanceToNextCraver();
     renderPlatesTray();
+}
+
+function getSpeedMultiplier() {
+    return gameState.gameSpeed === 'fast' ? 0.5 : 1;
 }
 
 function advanceToNextCraver() {
@@ -1154,6 +1281,7 @@ function undoRoundWinner() {
 // MINIGAME 1: ROULETTE WHEEL
 // ==========================================================================
 function runRouletteGame(plates) {
+    let friction = gameState.gameSpeed === 'fast' ? 0.965 : 0.985;
     const arena = document.getElementById('rouletteArena');
     arena.style.display = 'block';
     document.getElementById('rouletteCommentary').textContent = "Spin the wheel to decide tonight's champion!";
