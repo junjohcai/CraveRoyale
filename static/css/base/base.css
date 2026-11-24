@@ -21,11 +21,18 @@
     --ink-secondary: #475569;
     --ink-muted: #94a3b8;
     --border-dark: #0f172a;
+    --border-subtle: #e2e8f0;
     
-    --shadow-tactile: 4px 4px 0 var(--border-dark);
-    --shadow-tactile-sm: 2px 2px 0 var(--border-dark);
-    --shadow-tactile-lg: 6px 6px 0 var(--border-dark);
-    --shadow-tactile-xl: 8px 8px 0 var(--border-dark);
+    /* Sleek diffused elevation shadows */
+    --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 8px -2px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -2px rgba(15, 23, 42, 0.03);
+    --shadow-xl: 0 20px 35px -6px rgba(15, 23, 42, 0.08), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
+    
+    --shadow-tactile-sm: 0 2px 5px -1px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+    --shadow-tactile: 0 6px 16px -2px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-tactile-lg: 0 14px 28px -5px rgba(15, 23, 42, 0.08), 0 6px 12px -3px rgba(15, 23, 42, 0.04);
+    --shadow-tactile-xl: 0 22px 40px -8px rgba(15, 23, 42, 0.09), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
     
     --radius-sm: 10px;
     --radius-md: 16px;
@@ -54,14 +61,15 @@ body {
 
 /* Modern Sticky Navbar */
 nav {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     padding: 14px 28px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2.5px solid var(--border-dark);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: 0 1px 4px 0 rgba(15, 23, 42, 0.03);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -80,7 +88,7 @@ nav {
 }
 
 .brand a:hover {
-    transform: scale(1.03) rotate(-1deg);
+    transform: scale(1.02);
 }
 
 nav .nav-links {
@@ -106,12 +114,12 @@ nav a:hover {
 .nav-brand-badge {
     background: #fef3c7;
     color: #92400e;
-    border: 1.5px solid var(--border-dark);
+    border: 1px solid #fde68a;
     font-size: 0.72rem;
     font-weight: 900;
     padding: 2px 8px;
     border-radius: var(--radius-pill);
-    box-shadow: 1px 1px 0 var(--border-dark);
+    box-shadow: 0 1px 2px rgba(245, 158, 11, 0.15);
     margin-left: 4px;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -122,17 +130,18 @@ nav a:hover {
     align-items: center;
     gap: 8px;
     background: #ffffff;
-    border: 2px solid var(--border-dark);
+    border: 1.5px solid #e2e8f0;
     border-radius: var(--radius-pill);
     padding: 4px 12px 4px 6px !important;
-    box-shadow: var(--shadow-tactile-sm);
+    box-shadow: var(--shadow-sm);
     color: var(--ink-dark) !important;
-    transition: all 0.12s ease;
+    transition: all 0.15s ease;
 }
 
 .nav-user-pill:hover {
     transform: translateY(-1px);
-    box-shadow: 3px 3px 0 var(--border-dark);
+    box-shadow: var(--shadow-md);
+    border-color: #cbd5e1;
     background: #f8fafc !important;
 }
 
@@ -147,7 +156,8 @@ nav a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid var(--border-dark);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .nav-username {
@@ -174,19 +184,21 @@ nav a:hover {
 }
 
 .nav-cta-btn {
-    background-color: var(--brand-accent) !important;
-    color: var(--ink-dark) !important;
-    border: 2px solid var(--border-dark);
-    box-shadow: var(--shadow-tactile-sm);
+    background: linear-gradient(135deg, var(--brand-accent) 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
     font-weight: 900 !important;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    transition: all 0.15s ease;
 }
 
 .nav-cta-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--border-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(245, 158, 11, 0.45);
+    color: #ffffff !important;
 }
 
 /* Card Containers */
@@ -194,10 +206,10 @@ nav a:hover {
     max-width: 480px;
     margin: 40px auto;
     background: var(--card-surface);
-    padding: 36px 32px;
-    border: 3px solid var(--border-dark);
+    padding: 38px 34px;
+    border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-tactile-xl);
+    box-shadow: var(--shadow-xl);
     text-align: center;
 }
 
@@ -206,9 +218,9 @@ nav a:hover {
     margin: 40px auto;
     background: var(--card-surface);
     padding: 40px 36px;
-    border: 3px solid var(--border-dark);
+    border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-tactile-xl);
+    box-shadow: var(--shadow-xl);
     text-align: center;
 }
 
@@ -241,14 +253,14 @@ select {
     padding: 12px 16px;
     margin-bottom: 18px;
     box-sizing: border-box;
-    border: 2.5px solid var(--border-dark);
+    border: 1.5px solid #cbd5e1;
     border-radius: var(--radius-md);
     font-family: inherit;
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--ink-dark);
     background: #ffffff;
-    box-shadow: 2px 2px 0 rgba(15, 23, 42, 0.05);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     transition: all 0.15s ease;
 }
 
@@ -256,7 +268,7 @@ input:focus,
 select:focus {
     outline: none;
     border-color: var(--brand-indigo);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .helptext {
@@ -269,20 +281,20 @@ select:focus {
     font-weight: 600;
 }
 
-/* Modern 3D Tactile Buttons */
+/* Modern Elevated Tactile Buttons */
 button,
 input[type="submit"] {
-    background-color: var(--brand-success);
+    background: linear-gradient(135deg, var(--brand-success) 0%, #059669 100%);
     color: white;
-    border: 2.5px solid var(--border-dark);
-    padding: 12px 22px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 12px 24px;
     cursor: pointer;
     border-radius: var(--radius-md);
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-family: inherit;
-    font-weight: 900;
-    box-shadow: var(--shadow-tactile);
-    transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     width: 100%;
     display: inline-flex;
     align-items: center;
@@ -292,49 +304,52 @@ input[type="submit"] {
 
 button:hover,
 input[type="submit"]:hover {
-    background-color: var(--brand-success-hover);
-    transform: translate(-1px, -1px);
-    box-shadow: 5px 5px 0 var(--border-dark);
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
 }
 
 button:active,
 input[type="submit"]:active {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0 var(--border-dark);
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
 }
 
 .nav-btn {
-    background-color: var(--brand-accent);
-    color: var(--ink-dark);
+    background: linear-gradient(135deg, var(--brand-accent) 0%, #d97706 100%);
+    color: #ffffff;
     width: auto;
     padding: 8px 16px;
     font-size: 0.95rem;
-    box-shadow: var(--shadow-tactile-sm);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
 }
 
 .nav-btn:hover {
-    background-color: var(--brand-accent-hover);
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
 }
 
 /* ==========================================================================
    Universal Back Button / Link Component
-   Tactile 3D styling consistent with CraveRoyale fun aesthetic
+   Clean & tactile pill styling
    ========================================================================== */
 .back-link,
 .btn-back {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--ink-dark);
+    color: var(--ink-secondary);
     text-decoration: none;
-    font-weight: 800;
+    font-weight: 700;
     font-size: 0.92rem;
-    padding: 8px 16px;
+    padding: 7px 16px;
     border-radius: var(--radius-pill);
     background: #ffffff;
-    border: 2px solid var(--border-dark);
-    box-shadow: var(--shadow-tactile-sm);
-    transition: all 0.12s ease;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
     cursor: pointer;
     line-height: 1;
     width: auto;
@@ -342,16 +357,17 @@ input[type="submit"]:active {
 
 .back-link:hover,
 .btn-back:hover {
-    background: #f1f5f9;
+    background: #f8fafc;
     color: var(--brand-primary);
+    border-color: #cbd5e1;
     transform: translateY(-1px);
-    box-shadow: 3px 3px 0 var(--border-dark);
+    box-shadow: var(--shadow-md);
 }
 
 .back-link:active,
 .btn-back:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--border-dark);
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
 }
 
 .back-link .arrow,
