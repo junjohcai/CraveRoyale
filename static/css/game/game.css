@@ -1021,14 +1021,18 @@
 }
 
 .emoji-select {
-    width: 65px;
+    width: 78px;
     height: 48px;
-    font-size: 1.4rem;
+    padding: 0 8px 0 10px;
+    font-size: 1.45rem;
+    line-height: 1;
     text-align: center;
     border: 1.5px solid #cbd5e1;
     border-radius: var(--radius-md);
     margin-bottom: 0;
     background: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 /* Platter tray (Contributed plates) */
