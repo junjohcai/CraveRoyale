@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=10">
 {% endblock %}
 
 {% block content %}
@@ -361,9 +361,10 @@
 
             <div class="duck-river-container">
                 <div class="river-legend">
-                    <span>💨 Rapids (+Boost)</span>
-                    <span>🌀 Whirlpool (Spin & Slow)</span>
-                    <span>🪵 Floating Log (Bump!)</span>
+                    <span>❓ 4 Mystery Gates</span>
+                    <span>💨 Rapids (Boost)</span>
+                    <span>🌀 Whirlpool (Slow)</span>
+                    <span>🪵 Log (Stun)</span>
                     <span>🌊 Waterfall Finish</span>
                 </div>
                 <div class="river-stream-bed" id="derbyTrackContainer">
@@ -1715,30 +1716,25 @@ function runDuckRaceGame(plates) {
     track.innerHTML = '';
 
     const speedScale = gameState.gameSpeed === 'fast' ? 1.65 : 1.0;
+    const baseSpeed = 0.21 * speedScale;
+    const checkpointPositions = [20, 38, 56, 74];
 
     const racers = plates.map((p, idx) => {
-        // Generate 2-3 randomized river obstacles per lane
-        const obstacleTypes = ['boost', 'whirlpool', 'log'];
-        const slots = [22 + Math.random() * 14, 46 + Math.random() * 14, 68 + Math.random() * 10];
-        const obstacles = slots.map(xPos => {
-            const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
-            return {
-                x: Math.round(xPos),
-                type: type,
-                icon: type === 'boost' ? '💨' : (type === 'whirlpool' ? '🌀' : '🪵'),
-                triggered: false
-            };
-        });
+        const events = checkpointPositions.map((xPos, gateIdx) => ({
+            gateIdx: gateIdx,
+            x: xPos,
+            triggered: false
+        }));
 
         return {
             plate: p,
             idx: idx,
             progress: 0,
-            speed: (Math.random() * 0.14 + 0.16) * speedScale,
-            wavePhase: Math.random() * Math.PI * 2,
+            speed: baseSpeed,
+            wavePhase: (idx * 1.1) % (Math.PI * 2),
             effectTicks: 0,
             effectType: '',
-            obstacles: obstacles
+            events: events
         };
     });
 
@@ -1746,8 +1742,8 @@ function runDuckRaceGame(plates) {
         const lane = document.createElement('div');
         lane.className = 'duck-lane';
 
-        const obstaclesHtml = r.obstacles.map(obs => `
-            <div class="river-obstacle ${obs.type}" style="left: ${obs.x}%;" title="${obs.type}">${obs.icon}</div>
+        const gatesHtml = r.events.map(ev => `
+            <div class="river-obstacle mystery" id="gate-${r.idx}-${ev.gateIdx}" style="left: ${ev.x}%;" title="Mystery River Event">❓</div>
         `).join('');
 
         lane.innerHTML = `
@@ -1758,7 +1754,7 @@ function runDuckRaceGame(plates) {
                 <svg class="river-path-svg" viewBox="0 0 400 60" preserveAspectRatio="none">
                     <path d="M 0 30 Q 50 10, 100 30 T 200 30 T 300 30 T 400 30" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 8" />
                 </svg>
-                ${obstaclesHtml}
+                ${gatesHtml}
                 <div class="waterfall-finish" title="Waterfall Finish">🌊</div>
                 <div class="duck-racer" id="runner-${r.idx}">
                     <span class="duck-boat">🦆</span>
@@ -1771,7 +1767,7 @@ function runDuckRaceGame(plates) {
     });
 
     const commentary = document.getElementById('derbyCommentary');
-    commentary.textContent = "3... 2... 1... SPLASH! Ducks are racing down the rapids!";
+    commentary.textContent = "3... 2... 1... SPLASH! All ducks start equal—4 mystery gates await!";
     sounds.horn();
 
     let raceFinished = false;
@@ -1786,6 +1782,7 @@ function runDuckRaceGame(plates) {
                 r.effectTicks--;
                 if (r.effectTicks === 0) {
                     r.effectType = '';
+                    r.speed = baseSpeed;
                     const racerEl = document.getElementById(`runner-${r.idx}`);
                     const fxEl = document.getElementById(`boost-${r.idx}`);
                     if (racerEl) {
@@ -1794,45 +1791,60 @@ function runDuckRaceGame(plates) {
                     if (fxEl) fxEl.textContent = '';
                 }
             } else {
-                // Natural current drift
-                if (Math.random() < 0.06) {
-                    r.speed += (Math.random() - 0.48) * 0.08 * speedScale;
-                    r.speed = Math.max(0.11 * speedScale, Math.min(0.32 * speedScale, r.speed));
-                }
+                // Gentle fair water ripple around equal base speed
+                r.speed = baseSpeed + Math.sin(lastCommentTick * 0.08 + r.wavePhase) * (0.025 * speedScale);
             }
 
             r.progress += r.speed;
 
-            // Check randomized river obstacles
-            r.obstacles.forEach(obs => {
-                if (!obs.triggered && Math.abs(r.progress - obs.x) < 2.0) {
-                    obs.triggered = true;
+            // Roll a randomized event right when the duck passes each fixed checkpoint
+            r.events.forEach(ev => {
+                if (!ev.triggered && r.progress >= ev.x) {
+                    ev.triggered = true;
+                    const eventTypes = ['boost', 'slow', 'stun'];
+                    const rolled = eventTypes[Math.floor(Math.random() * eventTypes.length)];
+
+                    const gateEl = document.getElementById(`gate-${r.idx}-${ev.gateIdx}`);
                     const racerEl = document.getElementById(`runner-${r.idx}`);
                     const fxEl = document.getElementById(`boost-${r.idx}`);
 
-                    if (obs.type === 'boost') {
+                    if (racerEl) racerEl.classList.remove('hit-whirlpool', 'hit-log');
+
+                    if (rolled === 'boost') {
                         r.speed = 0.48 * speedScale;
                         r.effectTicks = 28;
                         r.effectType = 'boost';
+                        if (gateEl) {
+                            gateEl.className = 'river-obstacle revealed boost';
+                            gateEl.textContent = '💨';
+                        }
                         if (fxEl) fxEl.textContent = '⚡';
-                        commentary.textContent = `💨 ${r.plate.emoji} ${r.plate.name}'s duck caught a turbo river current!`;
+                        commentary.textContent = `💨 ${r.plate.emoji} ${r.plate.name}'s duck rolled a Rapid Boost!`;
                         sounds.click();
-                    } else if (obs.type === 'whirlpool') {
-                        r.speed = 0.04 * speedScale;
-                        r.effectTicks = 32;
-                        r.effectType = 'whirlpool';
+                    } else if (rolled === 'slow') {
+                        r.speed = 0.08 * speedScale;
+                        r.effectTicks = 30;
+                        r.effectType = 'slow';
+                        if (gateEl) {
+                            gateEl.className = 'river-obstacle revealed whirlpool';
+                            gateEl.textContent = '🌀';
+                        }
                         if (racerEl) racerEl.classList.add('hit-whirlpool');
                         if (fxEl) fxEl.textContent = '💫';
-                        commentary.textContent = `🌀 Oh no! ${r.plate.emoji} ${r.plate.name} got spun by a whirlpool!`;
+                        commentary.textContent = `🌀 ${r.plate.emoji} ${r.plate.name} hit a Whirlpool and slowed down!`;
                         sounds.hit();
-                    } else if (obs.type === 'log') {
-                        r.speed = 0.03 * speedScale;
+                    } else {
+                        r.speed = 0;
                         r.effectTicks = 26;
-                        r.effectType = 'log';
+                        r.effectType = 'stun';
+                        if (gateEl) {
+                            gateEl.className = 'river-obstacle revealed';
+                            gateEl.textContent = '🪵';
+                        }
                         if (racerEl) racerEl.classList.add('hit-log');
                         if (fxEl) fxEl.textContent = '💥';
-                        commentary.textContent = `🪵 Bonk! ${r.plate.emoji} ${r.plate.name} bumped a floating log!`;
-                        sounds.hit();
+                        commentary.textContent = `🪵 Stunned! ${r.plate.emoji} ${r.plate.name} crashed into a floating log!`;
+                        sounds.buzzer();
                     }
                 }
             });
