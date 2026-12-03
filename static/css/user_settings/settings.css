@@ -241,16 +241,18 @@ input:checked + .slider:before {
 
 /* Save preferences CTA */
 .btn-save-settings {
-    background-color: var(--brand-success);
+    background: linear-gradient(135deg, var(--brand-primary) 0%, #fb923c 100%);
     color: white;
     font-size: 1.1rem;
     padding: 14px 20px;
     border-radius: var(--radius-md);
     margin-top: 10px;
+    box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
 }
 
 .btn-save-settings:hover {
-    background-color: var(--brand-success-hover);
+    background: linear-gradient(135deg, var(--brand-primary-hover) 0%, #f97316 100%);
+    box-shadow: 0 8px 20px rgba(244, 63, 94, 0.45);
 }
 
 /* Danger Zone Card */
@@ -260,15 +262,51 @@ input:checked + .slider:before {
 }
 
 .btn-logout {
-    background-color: var(--brand-primary) !important;
+    background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%) !important;
     color: white !important;
     font-size: 1rem !important;
     padding: 11px 18px !important;
     border-radius: var(--radius-md) !important;
+    box-shadow: 0 4px 14px rgba(244, 63, 94, 0.3) !important;
 }
 
 .btn-logout:hover {
-    background-color: var(--brand-primary-hover) !important;
+    background: linear-gradient(135deg, var(--brand-primary-hover) 0%, #be123c 100%) !important;
+    box-shadow: 0 6px 18px rgba(244, 63, 94, 0.4) !important;
+}
+
+.sound-toggle-btn {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1.5px solid #fde68a;
+    border-radius: var(--radius-pill);
+    padding: 8px 16px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
+    width: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sound-toggle-btn:hover {
+    background: #fde68a;
+    color: #78350f;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.sound-toggle-btn.muted {
+    background: #f1f5f9;
+    color: var(--ink-secondary);
+    border-color: #cbd5e1;
+}
+
+.sound-toggle-btn.muted:hover {
+    background: #e2e8f0;
+    color: var(--ink-dark);
 }
 
 @media (max-width: 600px) {

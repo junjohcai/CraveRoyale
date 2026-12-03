@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/user_settings/settings.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/user_settings/settings.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
@@ -117,7 +117,7 @@
 
             <div style="margin-top: 15px;">
                 <a href="{% url 'game:play' %}" style="text-decoration: none;">
-                    <button type="button" style="background-color: var(--brand-accent); color: var(--ink-dark); width: 100%;">
+                    <button type="button" style="background: linear-gradient(135deg, var(--brand-accent) 0%, #d97706 100%); color: #ffffff; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); width: 100%;">
                         🎮 Go to Game Arena
                     </button>
                 </a>
@@ -163,10 +163,10 @@ function updateSettingsAudioBtn() {
     if (btn) {
         if (isMuted) {
             btn.textContent = '🔇 Sound: OFF';
-            btn.style.background = '#e2e8f0';
+            btn.classList.add('muted');
         } else {
             btn.textContent = '🔊 Sound: ON';
-            btn.style.background = '#fef3c7';
+            btn.classList.remove('muted');
         }
     }
 }

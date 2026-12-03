@@ -101,14 +101,16 @@
 }
 
 .btn-guest-large {
-    background-color: var(--brand-accent) !important;
-    color: #0f172a !important;
+    background: linear-gradient(135deg, var(--brand-accent) 0%, #d97706 100%) !important;
+    color: #ffffff !important;
     font-size: 1.25rem !important;
     padding: 16px 24px !important;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4) !important;
 }
 
 .btn-guest-large:hover {
-    background-color: var(--brand-accent-hover) !important;
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.5) !important;
 }
 
 .landing-auth-row {
@@ -117,23 +119,27 @@
 }
 
 .btn-auth-login {
-    background-color: var(--brand-indigo) !important;
+    background: linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-indigo-hover) 100%) !important;
     font-size: 1rem !important;
     padding: 12px !important;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35) !important;
 }
 
 .btn-auth-login:hover {
-    background-color: var(--brand-indigo-hover) !important;
+    background: linear-gradient(135deg, var(--brand-indigo-hover) 0%, #4338ca 100%) !important;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45) !important;
 }
 
 .btn-auth-register {
-    background-color: var(--brand-success) !important;
+    background: linear-gradient(135deg, var(--brand-primary) 0%, #fb923c 100%) !important;
     font-size: 1rem !important;
     padding: 12px !important;
+    box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35) !important;
 }
 
 .btn-auth-register:hover {
-    background-color: var(--brand-success-hover) !important;
+    background: linear-gradient(135deg, var(--brand-primary-hover) 0%, #f97316 100%) !important;
+    box-shadow: 0 8px 20px rgba(244, 63, 94, 0.45) !important;
 }
 
 /* ==========================================================================

@@ -151,7 +151,7 @@
 }
 
 .btn-upload-file {
-    background-color: #ffffff;
+    background: #ffffff;
     color: var(--ink-secondary);
     border: 1.5px solid #e2e8f0;
     border-radius: var(--radius-pill);
@@ -169,7 +169,8 @@
 }
 
 .btn-upload-file:hover {
-    background-color: #f8fafc;
+    background: #f8fafc;
+    color: var(--ink-dark);
     border-color: #cbd5e1;
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
@@ -251,16 +252,18 @@
 }
 
 .btn-save-profile {
-    background-color: var(--brand-success);
+    background: linear-gradient(135deg, var(--brand-primary) 0%, #fb923c 100%);
     color: white;
     font-size: 1.2rem;
     padding: 15px 24px;
     border-radius: var(--radius-md);
     margin-top: 10px;
+    box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
 }
 
 .btn-save-profile:hover {
-    background-color: var(--brand-success-hover);
+    background: linear-gradient(135deg, var(--brand-primary-hover) 0%, #f97316 100%);
+    box-shadow: 0 8px 20px rgba(244, 63, 94, 0.45);
 }
 
 @media (max-width: 720px) {

@@ -284,7 +284,7 @@ select:focus {
 /* Modern Elevated Tactile Buttons */
 button,
 input[type="submit"] {
-    background: linear-gradient(135deg, var(--brand-success) 0%, #059669 100%);
+    background: linear-gradient(135deg, var(--brand-primary) 0%, #fb923c 100%);
     color: white;
     border: 1px solid rgba(0, 0, 0, 0.05);
     padding: 12px 24px;
@@ -293,7 +293,7 @@ input[type="submit"] {
     font-size: 1.05rem;
     font-family: inherit;
     font-weight: 800;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
     transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     width: 100%;
     display: inline-flex;
@@ -304,15 +304,15 @@ input[type="submit"] {
 
 button:hover,
 input[type="submit"]:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    background: linear-gradient(135deg, var(--brand-primary-hover) 0%, #f97316 100%);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+    box-shadow: 0 8px 20px rgba(244, 63, 94, 0.45);
 }
 
 button:active,
 input[type="submit"]:active {
     transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3);
 }
 
 .nav-btn {
