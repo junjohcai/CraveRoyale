@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=8">
 {% endblock %}
 
 {% block content %}
@@ -121,7 +121,7 @@
 
             <!-- Start Tournament Button -->
             <div style="margin-top: 28px;">
-                <button type="button" id="startTourneyBtn" onclick="startTournament()" style="background-color: var(--crave-emerald); font-size: 1.35rem; padding: 16px 32px;">
+                <button type="button" id="startTourneyBtn" onclick="startTournament()" style="font-size: 1.35rem; padding: 16px 32px;">
                     🚀 Set The Table & Begin!
                 </button>
             </div>
@@ -221,17 +221,21 @@
                         <div class="icon">🎡</div>
                         <div class="title">Roulette Wheel</div>
                     </div>
-                    <div class="minigame-card-radio" data-game="battle" onclick="selectMinigameMode('battle')">
-                        <div class="icon">⚔️</div>
-                        <div class="title">Battle Royale</div>
+                    <div class="minigame-card-radio" data-game="koth" onclick="selectMinigameMode('koth')">
+                        <div class="icon">👑</div>
+                        <div class="title">King of the Hill</div>
                     </div>
-                    <div class="minigame-card-radio" data-game="derby" onclick="selectMinigameMode('derby')">
-                        <div class="icon">🏁</div>
-                        <div class="title">Food Derby</div>
+                    <div class="minigame-card-radio" data-game="duckrace" onclick="selectMinigameMode('duckrace')">
+                        <div class="icon">🦆</div>
+                        <div class="title">Duck River Race</div>
                     </div>
                     <div class="minigame-card-radio" data-game="cloche" onclick="selectMinigameMode('cloche')">
-                        <div class="icon">🍽️</div>
+                        <div class="icon">👨‍🍳</div>
                         <div class="title">Mystery Cloche</div>
+                    </div>
+                    <div class="minigame-card-radio" data-game="cards" onclick="selectMinigameMode('cards')">
+                        <div class="icon">🃏</div>
+                        <div class="title">Mystery Card Flip</div>
                     </div>
                 </div>
             </div>
@@ -272,30 +276,45 @@
                 <div class="wheel-center-cap">👑</div>
             </div>
 
-            <button type="button" id="spinWheelBtn" onclick="spinWheelAction()" style="background-color: var(--crave-amber); color: var(--ink); max-width: 320px; font-size: 1.3rem;">
+            <button type="button" id="spinWheelBtn" onclick="spinWheelAction()" style="background: linear-gradient(135deg, var(--crave-amber) 0%, #d97706 100%); color: #ffffff; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4); max-width: 320px; font-size: 1.3rem;">
                 💫 SPIN THE WHEEL!
             </button>
         </div>
 
-        <!-- 2. Food Battle Royale (1v1 Elimination) -->
+        <!-- 2. King of the Hill (Rapid-fire 1v1 Throne Defense) -->
         <div id="battleArena" class="minigame-arena">
             <div class="minigame-nav-row">
                 <button type="button" class="back-link minigame-back-btn" onclick="backToDishSelection()">
                     <span class="arrow">←</span> Back to Platter
                 </button>
             </div>
-            <div class="game-title-badge">⚔️ FOOD BATTLE ROYALE</div>
+            <div class="game-title-badge">👑 KING OF THE HILL</div>
             <div class="live-commentator" id="battleCommentary">
-                Round 1: Two dishes enter, only one survives!
+                Hold the throne until the clock hits zero to win the course!
             </div>
 
             <div class="battle-arena-container">
+                <div class="koth-hud">
+                    <div class="koth-timer-pill" id="kothTimerPill">
+                        <span>⏱️</span> <span id="kothTimerText">18.0s</span>
+                    </div>
+                    <div class="koth-timer-bar-wrap">
+                        <div class="koth-timer-bar-fill" id="kothTimerBar"></div>
+                    </div>
+                    <div class="koth-streak-badge" id="kothStreakBadge">
+                        🔥 0 Defenses
+                    </div>
+                </div>
+
                 <div class="battle-matchup-row">
-                    <!-- Fighter 1 -->
-                    <div class="fighter-card" id="fighterCard1">
-                        <div class="fighter-emoji" id="fighter1Emoji">🍕</div>
-                        <div style="font-weight: 900; font-size: 1.2rem;" id="fighter1Name">Pizza</div>
-                        <div style="font-size: 0.8rem; color: #3742fa; font-weight: 800;" id="fighter1Owner">Alex</div>
+                    <!-- Reigning King on the Throne -->
+                    <div class="fighter-card throne-card" id="fighterCard1">
+                        <div>
+                            <div class="fighter-role-tag king">👑 Reigning Champion</div>
+                            <div class="fighter-emoji" id="fighter1Emoji">🍕</div>
+                            <div style="font-weight: 900; font-size: 1.2rem;" id="fighter1Name">Pizza</div>
+                            <div style="font-size: 0.8rem; color: #3742fa; font-weight: 800;" id="fighter1Owner">Alex</div>
+                        </div>
                         <div class="health-bar-container">
                             <div class="health-fill" id="fighter1Hp" style="width: 100%;"></div>
                         </div>
@@ -303,54 +322,97 @@
 
                     <div class="vs-burst">VS</div>
 
-                    <!-- Fighter 2 -->
+                    <!-- Incoming Challenger -->
                     <div class="fighter-card" id="fighterCard2">
-                        <div class="fighter-emoji" id="fighter2Emoji">🍔</div>
-                        <div style="font-weight: 900; font-size: 1.2rem;" id="fighter2Name">Burger</div>
-                        <div style="font-size: 0.8rem; color: #3742fa; font-weight: 800;" id="fighter2Owner">Sam</div>
+                        <div>
+                            <div class="fighter-role-tag challenger">⚔️ Challenger</div>
+                            <div class="fighter-emoji" id="fighter2Emoji">🍔</div>
+                            <div style="font-weight: 900; font-size: 1.2rem;" id="fighter2Name">Burger</div>
+                            <div style="font-size: 0.8rem; color: #3742fa; font-weight: 800;" id="fighter2Owner">Sam</div>
+                        </div>
                         <div class="health-bar-container">
                             <div class="health-fill" id="fighter2Hp" style="width: 100%;"></div>
                         </div>
                     </div>
                 </div>
 
+                <div class="koth-queue-strip" id="kothQueueStrip">
+                    <span>Next Challengers:</span>
+                </div>
+
                 <div class="battle-combat-log" id="battleCombatLog">
-                    [System]: Fight starts now!
+                    [Arena]: King of the Hill starts now!
                 </div>
             </div>
         </div>
 
-        <!-- 3. Food Derby Sprint (Plate Race) -->
+        <!-- 3. Rubber Duck River Race -->
         <div id="derbyArena" class="minigame-arena">
             <div class="minigame-nav-row">
                 <button type="button" class="back-link minigame-back-btn" onclick="backToDishSelection()">
                     <span class="arrow">←</span> Back to Platter
                 </button>
             </div>
-            <div class="game-title-badge">🏁 THE FOOD DERBY SPRINT</div>
+            <div class="game-title-badge">🦆 RUBBER DUCK RIVER RACE</div>
             <div class="live-commentator" id="derbyCommentary">
-                Racers to your marks... Ready, Set...
+                Ducks in the stream... Watch out for whirlpools and logs!
             </div>
 
-            <div class="derby-track-container" id="derbyTrackContainer">
-                <!-- Dynamically generated racing lanes -->
+            <div class="duck-river-container">
+                <div class="river-legend">
+                    <span>💨 Rapids (+Boost)</span>
+                    <span>🌀 Whirlpool (Spin & Slow)</span>
+                    <span>🪵 Floating Log (Bump!)</span>
+                    <span>🌊 Waterfall Finish</span>
+                </div>
+                <div class="river-stream-bed" id="derbyTrackContainer">
+                    <!-- Dynamically generated river lanes -->
+                </div>
             </div>
         </div>
 
-        <!-- 4. Mystery Cloche (Russian Roulette Banquet) -->
+        <!-- 4. Improved Chef Mystery Cloche -->
         <div id="clocheArena" class="minigame-arena">
             <div class="minigame-nav-row">
                 <button type="button" class="back-link minigame-back-btn" onclick="backToDishSelection()">
                     <span class="arrow">←</span> Back to Platter
                 </button>
             </div>
-            <div class="game-title-badge">🍽️ THE MYSTERY CLOCHE</div>
-            <div class="live-commentator" id="clocheCommentary">
-                The Chef will uncover dishes one by one. Avoid elimination!
+            <div class="game-title-badge">👨‍🍳 THE CHEF'S MYSTERY CLOCHE</div>
+
+            <div class="chef-stage-banner">
+                <div class="chef-avatar-box" id="chefAvatarBox">👨‍🍳</div>
+                <div class="chef-speech-wrap">
+                    <span class="chef-role-pill">Head Chef • Kitchen Pass</span>
+                    <div class="chef-commentary-text" id="clocheCommentary">
+                        The Chef inspects the banquet table... Preparing to lift the cloches!
+                    </div>
+                </div>
             </div>
 
             <div class="cloche-banquet-table" id="clocheBanquetTable">
                 <!-- Dynamically generated cloches -->
+            </div>
+        </div>
+
+        <!-- 5. Mystery Card Flip (Russian Roulette) -->
+        <div id="cardsArena" class="minigame-arena">
+            <div class="minigame-nav-row">
+                <button type="button" class="back-link minigame-back-btn" onclick="backToDishSelection()">
+                    <span class="arrow">←</span> Back to Platter
+                </button>
+            </div>
+            <div class="game-title-badge">🃏 MYSTERY CARD FLIP</div>
+            <div class="live-commentator" id="cardsCommentary">
+                Tap a face-down card to eliminate it. Last unflipped card is dinner!
+            </div>
+
+            <div class="card-flip-turn-banner" id="cardFlipTurnBanner">
+                <span>👉</span> <span id="cardFlipTurnText">Alex's Turn: Tap a card to eliminate!</span>
+            </div>
+
+            <div class="mystery-cards-grid" id="mysteryCardsGrid">
+                <!-- Dynamically generated mystery cards -->
             </div>
         </div>
 
@@ -376,10 +438,10 @@
 
             <!-- Finale Action Buttons -->
             <div class="finale-actions">
-                <button type="button" onclick="copyOrderSummary()" style="background-color: var(--crave-indigo); flex: 1;">
+                <button type="button" onclick="copyOrderSummary()" style="background: linear-gradient(135deg, var(--crave-indigo) 0%, #4f46e5 100%); box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); flex: 1;">
                     📋 Copy Order for Group Chat
                 </button>
-                <button type="button" onclick="resetToLobby()" style="background-color: var(--crave-emerald); flex: 1;">
+                <button type="button" onclick="resetToLobby()" style="background: linear-gradient(135deg, var(--crave-red) 0%, #fb923c 100%); box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35); flex: 1;">
                     🔄 Play Again / New Table
                 </button>
                 <a href="{% url 'home:home' %}" style="text-decoration: none; flex: 1;">
@@ -408,7 +470,7 @@
             🎉 Craved by Sam
         </div>
         <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
-            <button type="button" id="nextCourseBtn" onclick="proceedToNextCourse()" style="background-color: var(--crave-amber); color: var(--ink); font-size: 1.25rem;">
+            <button type="button" id="nextCourseBtn" onclick="proceedToNextCourse()" style="background: linear-gradient(135deg, var(--crave-amber) 0%, #d97706 100%); color: #ffffff; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4); font-size: 1.25rem;">
                 ➡️ Proceed to Next Course
             </button>
             <button type="button" onclick="undoRoundWinner()" class="btn-subtle-back" style="background: none; border: none; box-shadow: none; color: var(--ink-muted); font-size: 0.88rem; cursor: pointer; text-decoration: underline; width: auto; padding: 6px 12px; font-weight: 800;">
@@ -736,14 +798,16 @@ function renderLobbyPlayers() {
     gameState.players.forEach((player, index) => {
         const card = document.createElement('div');
         card.className = 'player-card';
+        card.style.borderTop = `4px solid ${player.color}`;
         card.innerHTML = `
-            <div class="player-avatar" style="background: ${player.color}22; border-color: ${player.color};">
-                ${player.avatar}
-            </div>
-            <span>${player.name}</span>
             ${gameState.players.length > 1 ? `
                 <button type="button" class="remove-player-btn" onclick="removePlayer(${index})" title="Remove friend">✕</button>
             ` : ''}
+            <div class="player-avatar" style="background: ${player.color}22; border-color: ${player.color};">
+                ${player.avatar}
+            </div>
+            <div class="player-card-name">${player.name}</div>
+            <div class="player-card-role">${index === 0 ? '👑 Host' : '🍽️ Guest'}</div>
         `;
         container.appendChild(card);
     });
@@ -1180,7 +1244,7 @@ function launchMinigame() {
     // Determine minigame mode
     let mode = gameState.selectedMinigame;
     if (mode === 'random') {
-        const modes = ['roulette', 'battle', 'derby', 'cloche'];
+        const modes = ['roulette', 'koth', 'duckrace', 'cloche', 'cards'];
         mode = modes[Math.floor(Math.random() * modes.length)];
     }
 
@@ -1189,12 +1253,14 @@ function launchMinigame() {
 
     if (mode === 'roulette') {
         runRouletteGame(plates);
-    } else if (mode === 'battle') {
-        runBattleRoyaleGame(plates);
-    } else if (mode === 'derby') {
-        runDerbyGame(plates);
+    } else if (mode === 'koth') {
+        runKingOfTheHillGame(plates);
+    } else if (mode === 'duckrace') {
+        runDuckRaceGame(plates);
     } else if (mode === 'cloche') {
         runClocheGame(plates);
+    } else if (mode === 'cards') {
+        runCardFlipGame(plates);
     }
 }
 
@@ -1203,6 +1269,7 @@ function launchMinigame() {
 // ==========================================================================
 let wheelAnimId = null;
 let activeDerbyAnimId = null;
+let activeKothTimerId = null;
 let activeMinigameTimeouts = [];
 
 function safeSetTimeout(callback, delay) {
@@ -1225,6 +1292,10 @@ function cancelMinigameAnimations() {
         cancelAnimationFrame(activeDerbyAnimId);
         activeDerbyAnimId = null;
     }
+    if (activeKothTimerId) {
+        clearInterval(activeKothTimerId);
+        activeKothTimerId = null;
+    }
 }
 
 function backToTableSetup() {
@@ -1234,7 +1305,7 @@ function backToTableSetup() {
         }
     }
     cancelMinigameAnimations();
-    ['rouletteArena', 'battleArena', 'derbyArena', 'clocheArena'].forEach(id => {
+    ['rouletteArena', 'battleArena', 'derbyArena', 'clocheArena', 'cardsArena'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
@@ -1249,7 +1320,7 @@ function backToTableSetup() {
 
 function backToDishSelection() {
     cancelMinigameAnimations();
-    ['rouletteArena', 'battleArena', 'derbyArena', 'clocheArena'].forEach(id => {
+    ['rouletteArena', 'battleArena', 'derbyArena', 'clocheArena', 'cardsArena'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
@@ -1387,149 +1458,243 @@ function runRouletteGame(plates) {
 }
 
 // ==========================================================================
-// MINIGAME 2: BATTLE ROYALE DUEL ARENA
+// MINIGAME 2: KING OF THE HILL
 // ==========================================================================
-function runBattleRoyaleGame(plates) {
+function runKingOfTheHillGame(plates) {
     const arena = document.getElementById('battleArena');
     arena.style.display = 'block';
 
+    const speedMult = getSpeedMultiplier();
+    const totalDuration = Math.round(18000 * speedMult);
+    let timeRemaining = totalDuration;
+    let kothEnded = false;
+
+    const shuffled = [...plates].sort(() => Math.random() - 0.5);
+    let king = shuffled[0];
+    let challengerQueue = shuffled.slice(1);
+    let defenses = 0;
+    let kingHp = 100;
+
     const logBox = document.getElementById('battleCombatLog');
-    logBox.innerHTML = `[Arena Announcer]: Battle Royale bracket begins with ${plates.length} contenders!`;
+    const commentary = document.getElementById('battleCommentary');
+    const timerText = document.getElementById('kothTimerText');
+    const timerBar = document.getElementById('kothTimerBar');
+    const timerPill = document.getElementById('kothTimerPill');
+    const streakBadge = document.getElementById('kothStreakBadge');
 
-    // Tournament elimination bracket
-    let contenders = [...plates];
+    timerPill.classList.remove('urgent');
+    timerBar.style.width = '100%';
+    timerText.textContent = `${(totalDuration / 1000).toFixed(1)}s`;
+    streakBadge.textContent = `🔥 0 Defenses`;
+    logBox.innerHTML = `<div>👑 <strong>${king.name}</strong> claims the throne first! Challengers approach!</div>`;
 
-    function fightNextPair() {
-        if (contenders.length === 1) {
-            // Champion crowned!
-            safeSetTimeout(() => {
-                arena.style.display = 'none';
-                crownRoundWinner(contenders[0]);
-            }, 1000);
+    function renderQueueStrip(currentChallenger) {
+        const strip = document.getElementById('kothQueueStrip');
+        if (!strip) return;
+        let html = `<span>Challenger Queue:</span>`;
+        if (currentChallenger) {
+            html += `<span class="koth-queue-pill next-up">⚔️ ${currentChallenger.emoji} ${currentChallenger.name}</span>`;
+        }
+        challengerQueue.forEach(item => {
+            html += `<span class="koth-queue-pill">${item.emoji} ${item.name}</span>`;
+        });
+        strip.innerHTML = html;
+    }
+
+    function updateHpBar(barId, hp) {
+        const bar = document.getElementById(barId);
+        if (!bar) return;
+        bar.style.width = `${Math.max(0, hp)}%`;
+        bar.classList.toggle('low', hp < 35);
+    }
+
+    function finishKingOfTheHill() {
+        if (kothEnded) return;
+        kothEnded = true;
+        cancelMinigameAnimations();
+
+        commentary.textContent = `⏱️ TIME'S UP! 👑 ${king.emoji} ${king.name} holds the throne and wins!`;
+        logBox.innerHTML = `<div>🏆 <strong>FINAL BELL!</strong> ${king.emoji} <strong>${king.name}</strong> is still standing on the hill!</div>` + logBox.innerHTML;
+        sounds.fanfare();
+
+        safeSetTimeout(() => {
+            arena.style.display = 'none';
+            crownRoundWinner(king);
+        }, Math.round(1400 * speedMult));
+    }
+
+    activeKothTimerId = setInterval(() => {
+        if (kothEnded) return;
+        timeRemaining = Math.max(0, timeRemaining - 100);
+        const pct = (timeRemaining / totalDuration) * 100;
+        timerText.textContent = `${(timeRemaining / 1000).toFixed(1)}s`;
+        timerBar.style.width = `${pct}%`;
+        timerPill.classList.toggle('urgent', timeRemaining <= 5000);
+
+        if (timeRemaining <= 0) {
+            finishKingOfTheHill();
+        }
+    }, 100);
+
+    function startNextChallenger() {
+        if (kothEnded) return;
+        if (challengerQueue.length === 0) {
+            finishKingOfTheHill();
             return;
         }
 
-        const f1 = contenders[0];
-        const f2 = contenders[1];
+        const challenger = challengerQueue.shift();
+        let challengerHp = 100;
 
-        document.getElementById('fighter1Emoji').textContent = f1.emoji;
-        document.getElementById('fighter1Name').textContent = f1.name;
-        document.getElementById('fighter1Owner').textContent = `${f1.avatar} ${f1.player}`;
-        document.getElementById('fighter1Hp').style.width = '100%';
-        document.getElementById('fighter1Hp').classList.remove('low');
+        renderQueueStrip(challenger);
+
+        document.getElementById('fighter1Emoji').textContent = king.emoji;
+        document.getElementById('fighter1Name').textContent = king.name;
+        document.getElementById('fighter1Owner').textContent = `${king.avatar} ${king.player}`;
+        updateHpBar('fighter1Hp', kingHp);
         document.getElementById('fighterCard1').classList.remove('knocked-out');
 
-        document.getElementById('fighter2Emoji').textContent = f2.emoji;
-        document.getElementById('fighter2Name').textContent = f2.name;
-        document.getElementById('fighter2Owner').textContent = `${f2.avatar} ${f2.player}`;
-        document.getElementById('fighter2Hp').style.width = '100%';
-        document.getElementById('fighter2Hp').classList.remove('low');
+        document.getElementById('fighter2Emoji').textContent = challenger.emoji;
+        document.getElementById('fighter2Name').textContent = challenger.name;
+        document.getElementById('fighter2Owner').textContent = `${challenger.avatar} ${challenger.player}`;
+        updateHpBar('fighter2Hp', challengerHp);
         document.getElementById('fighterCard2').classList.remove('knocked-out');
 
-        document.getElementById('battleCommentary').textContent = `Matchup: ${f1.emoji} ${f1.name} VS ${f2.emoji} ${f2.name}!`;
-
-        let hp1 = 100;
-        let hp2 = 100;
+        streakBadge.textContent = `🔥 ${defenses} ${defenses === 1 ? 'Defense' : 'Defenses'}`;
+        commentary.textContent = `👑 ${king.emoji} ${king.name} defends the throne against ${challenger.emoji} ${challenger.name}!`;
 
         const attacks = [
-            'unleashed a sizzling flavor strike!',
-            'landed an extra savory critical hit!',
-            'countered with a mouth-watering combo!',
-            'threw a spicy wave of flavor!',
-            'delivered a crispy crunch tackle!'
+            'lands a rapid flavor jab!',
+            'delivers a sizzling counter-strike!',
+            'unleashes a spicy power slam!',
+            'drops a savory critical combo!',
+            'fires a crispy crunch blitz!'
         ];
 
-        function duelTurn() {
-            // Randomly choose attacker
+        function rapidDuelTurn() {
+            if (kothEnded) return;
+
             const attacker = Math.random() < 0.5 ? 1 : 2;
-            const dmg = Math.floor(Math.random() * 25) + 20;
+            const dmg = Math.floor(Math.random() * 20) + 24;
             const atkPhrase = attacks[Math.floor(Math.random() * attacks.length)];
 
             if (attacker === 1) {
-                hp2 = Math.max(0, hp2 - dmg);
+                challengerHp = Math.max(0, challengerHp - dmg);
                 document.getElementById('fighterCard1').classList.add('attack-left');
-                safeSetTimeout(() => document.getElementById('fighterCard1').classList.remove('attack-left'), 300);
+                safeSetTimeout(() => document.getElementById('fighterCard1').classList.remove('attack-left'), 220);
 
                 document.getElementById('fighterCard2').classList.add('damaged');
-                safeSetTimeout(() => document.getElementById('fighterCard2').classList.remove('damaged'), 400);
+                safeSetTimeout(() => document.getElementById('fighterCard2').classList.remove('damaged'), 280);
 
-                const hpBar = document.getElementById('fighter2Hp');
-                hpBar.style.width = `${hp2}%`;
-                if (hp2 < 35) hpBar.classList.add('low');
-
-                logBox.innerHTML = `<div>💥 <strong>${f1.name}</strong> ${atkPhrase} (-${dmg} HP)</div>` + logBox.innerHTML;
+                updateHpBar('fighter2Hp', challengerHp);
+                logBox.innerHTML = `<div>👑 <strong>${king.name}</strong> ${atkPhrase} (-${dmg} HP)</div>` + logBox.innerHTML;
                 sounds.hit();
             } else {
-                hp1 = Math.max(0, hp1 - dmg);
+                kingHp = Math.max(0, kingHp - dmg);
                 document.getElementById('fighterCard2').classList.add('attack-right');
-                safeSetTimeout(() => document.getElementById('fighterCard2').classList.remove('attack-right'), 300);
+                safeSetTimeout(() => document.getElementById('fighterCard2').classList.remove('attack-right'), 220);
 
                 document.getElementById('fighterCard1').classList.add('damaged');
-                safeSetTimeout(() => document.getElementById('fighterCard1').classList.remove('damaged'), 400);
+                safeSetTimeout(() => document.getElementById('fighterCard1').classList.remove('damaged'), 280);
 
-                const hpBar = document.getElementById('fighter1Hp');
-                hpBar.style.width = `${hp1}%`;
-                if (hp1 < 35) hpBar.classList.add('low');
-
-                logBox.innerHTML = `<div>💥 <strong>${f2.name}</strong> ${atkPhrase} (-${dmg} HP)</div>` + logBox.innerHTML;
+                updateHpBar('fighter1Hp', kingHp);
+                logBox.innerHTML = `<div>⚔️ <strong>${challenger.name}</strong> ${atkPhrase} (-${dmg} HP)</div>` + logBox.innerHTML;
                 sounds.hit();
             }
 
-            if (hp1 <= 0 || hp2 <= 0) {
-                // One knocked out
-                if (hp1 <= 0) {
+            if (kingHp <= 0 || challengerHp <= 0) {
+                if (kingHp <= 0) {
+                    // Challenger dethrones the King!
                     document.getElementById('fighterCard1').classList.add('knocked-out');
-                    logBox.innerHTML = `<div>👑 <strong>${f2.name}</strong> WINS THIS BOUT! K.O.!</div>` + logBox.innerHTML;
-                    // f2 survives, f1 eliminated
-                    contenders.splice(0, 1);
+                    logBox.innerHTML = `<div>🔥 <strong>UPSET!</strong> ${challenger.emoji} <strong>${challenger.name}</strong> takes the throne!</div>` + logBox.innerHTML;
+                    challengerQueue.push(king);
+                    king = challenger;
+                    kingHp = 100;
+                    defenses = 0;
+
+                    document.getElementById('fighterCard1').classList.add('new-king-flash');
+                    safeSetTimeout(() => document.getElementById('fighterCard1').classList.remove('new-king-flash'), 400);
                 } else {
+                    // King defends the hill!
                     document.getElementById('fighterCard2').classList.add('knocked-out');
-                    logBox.innerHTML = `<div>👑 <strong>${f1.name}</strong> WINS THIS BOUT! K.O.!</div>` + logBox.innerHTML;
-                    // f1 survives, f2 eliminated
-                    contenders.splice(1, 1);
+                    defenses++;
+                    kingHp = Math.min(100, kingHp + 40);
+                    challengerQueue.push(challenger);
+                    logBox.innerHTML = `<div>🛡️ <strong>${king.name}</strong> defends the crown! (+40 HP • Streak: ${defenses})</div>` + logBox.innerHTML;
                 }
-                sounds.fanfare();
-                safeSetTimeout(fightNextPair, 1600);
+                sounds.horn();
+                safeSetTimeout(startNextChallenger, Math.round(750 * speedMult));
             } else {
-                safeSetTimeout(duelTurn, 750);
+                safeSetTimeout(rapidDuelTurn, Math.round(420 * speedMult));
             }
         }
 
-        safeSetTimeout(duelTurn, 900);
+        safeSetTimeout(rapidDuelTurn, Math.round(500 * speedMult));
     }
 
-    fightNextPair();
+    startNextChallenger();
 }
 
 // ==========================================================================
-// MINIGAME 3: FOOD DERBY SPRINT
+// MINIGAME 3: RUBBER DUCK RIVER RACE
 // ==========================================================================
-function runDerbyGame(plates) {
+function runDuckRaceGame(plates) {
     const arena = document.getElementById('derbyArena');
     arena.style.display = 'block';
 
     const track = document.getElementById('derbyTrackContainer');
     track.innerHTML = '';
 
-    const racers = plates.map((p, idx) => ({
-        plate: p,
-        idx: idx,
-        progress: 0,
-        speed: Math.random() * 0.4 + 0.3
-    }));
+    const speedScale = gameState.gameSpeed === 'fast' ? 1.65 : 1.0;
+
+    const racers = plates.map((p, idx) => {
+        // Generate 2-3 randomized river obstacles per lane
+        const obstacleTypes = ['boost', 'whirlpool', 'log'];
+        const slots = [22 + Math.random() * 14, 46 + Math.random() * 14, 68 + Math.random() * 10];
+        const obstacles = slots.map(xPos => {
+            const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+            return {
+                x: Math.round(xPos),
+                type: type,
+                icon: type === 'boost' ? '💨' : (type === 'whirlpool' ? '🌀' : '🪵'),
+                triggered: false
+            };
+        });
+
+        return {
+            plate: p,
+            idx: idx,
+            progress: 0,
+            speed: (Math.random() * 0.14 + 0.16) * speedScale,
+            wavePhase: Math.random() * Math.PI * 2,
+            effectTicks: 0,
+            effectType: '',
+            obstacles: obstacles
+        };
+    });
 
     racers.forEach(r => {
         const lane = document.createElement('div');
-        lane.className = 'derby-lane';
+        lane.className = 'duck-lane';
+
+        const obstaclesHtml = r.obstacles.map(obs => `
+            <div class="river-obstacle ${obs.type}" style="left: ${obs.x}%;" title="${obs.type}">${obs.icon}</div>
+        `).join('');
+
         lane.innerHTML = `
             <div class="lane-racer-meta">
                 ${r.plate.emoji} ${r.plate.name}
             </div>
-            <div class="lane-field" id="field-${r.idx}">
-                <div class="derby-finish-line"></div>
-                <div class="derby-runner" id="runner-${r.idx}">
-                    <span>${r.plate.emoji}</span>
-                    <span class="derby-boost-fx" id="boost-${r.idx}" style="display: none;">🔥</span>
+            <div class="river-channel" id="field-${r.idx}">
+                <svg class="river-path-svg" viewBox="0 0 400 60" preserveAspectRatio="none">
+                    <path d="M 0 30 Q 50 10, 100 30 T 200 30 T 300 30 T 400 30" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 8" />
+                </svg>
+                ${obstaclesHtml}
+                <div class="waterfall-finish" title="Waterfall Finish">🌊</div>
+                <div class="duck-racer" id="runner-${r.idx}">
+                    <span class="duck-boat">🦆</span>
+                    <span class="duck-dish-rider">${r.plate.emoji}</span>
+                    <span class="duck-status-fx" id="boost-${r.idx}"></span>
                 </div>
             </div>
         `;
@@ -1537,67 +1702,131 @@ function runDerbyGame(plates) {
     });
 
     const commentary = document.getElementById('derbyCommentary');
-    commentary.textContent = "3... 2... 1... GO!";
+    commentary.textContent = "3... 2... 1... SPLASH! Ducks are racing down the rapids!";
     sounds.horn();
 
     let raceFinished = false;
+    let lastCommentTick = 0;
 
-    function derbyStep() {
+    function duckRaceStep() {
         if (raceFinished) return;
+        lastCommentTick++;
 
         racers.forEach(r => {
-            // Speed fluctuations and random speed boosts
-            r.progress += r.speed;
-            if (Math.random() < 0.05) {
-                r.speed += (Math.random() - 0.45) * 0.4;
-                r.speed = Math.max(0.2, Math.min(1.4, r.speed));
-
-                const boostIcon = document.getElementById(`boost-${r.idx}`);
-                if (boostIcon) {
-                    boostIcon.style.display = r.speed > 0.8 ? 'inline' : 'none';
+            if (r.effectTicks > 0) {
+                r.effectTicks--;
+                if (r.effectTicks === 0) {
+                    r.effectType = '';
+                    const racerEl = document.getElementById(`runner-${r.idx}`);
+                    const fxEl = document.getElementById(`boost-${r.idx}`);
+                    if (racerEl) {
+                        racerEl.classList.remove('hit-whirlpool', 'hit-log');
+                    }
+                    if (fxEl) fxEl.textContent = '';
+                }
+            } else {
+                // Natural current drift
+                if (Math.random() < 0.06) {
+                    r.speed += (Math.random() - 0.48) * 0.08 * speedScale;
+                    r.speed = Math.max(0.11 * speedScale, Math.min(0.32 * speedScale, r.speed));
                 }
             }
 
+            r.progress += r.speed;
+
+            // Check randomized river obstacles
+            r.obstacles.forEach(obs => {
+                if (!obs.triggered && Math.abs(r.progress - obs.x) < 2.0) {
+                    obs.triggered = true;
+                    const racerEl = document.getElementById(`runner-${r.idx}`);
+                    const fxEl = document.getElementById(`boost-${r.idx}`);
+
+                    if (obs.type === 'boost') {
+                        r.speed = 0.48 * speedScale;
+                        r.effectTicks = 28;
+                        r.effectType = 'boost';
+                        if (fxEl) fxEl.textContent = '⚡';
+                        commentary.textContent = `💨 ${r.plate.emoji} ${r.plate.name}'s duck caught a turbo river current!`;
+                        sounds.click();
+                    } else if (obs.type === 'whirlpool') {
+                        r.speed = 0.04 * speedScale;
+                        r.effectTicks = 32;
+                        r.effectType = 'whirlpool';
+                        if (racerEl) racerEl.classList.add('hit-whirlpool');
+                        if (fxEl) fxEl.textContent = '💫';
+                        commentary.textContent = `🌀 Oh no! ${r.plate.emoji} ${r.plate.name} got spun by a whirlpool!`;
+                        sounds.hit();
+                    } else if (obs.type === 'log') {
+                        r.speed = 0.03 * speedScale;
+                        r.effectTicks = 26;
+                        r.effectType = 'log';
+                        if (racerEl) racerEl.classList.add('hit-log');
+                        if (fxEl) fxEl.textContent = '💥';
+                        commentary.textContent = `🪵 Bonk! ${r.plate.emoji} ${r.plate.name} bumped a floating log!`;
+                        sounds.hit();
+                    }
+                }
+            });
+
+            // Winding river Y-axis weaving
             const runnerEl = document.getElementById(`runner-${r.idx}`);
             if (runnerEl) {
-                runnerEl.style.left = `${Math.min(88, r.progress)}%`;
+                const clampedX = Math.min(89, r.progress);
+                const waveY = 50 + Math.sin(clampedX * 0.14 + r.wavePhase) * 18;
+                runnerEl.style.left = `${clampedX}%`;
+                runnerEl.style.top = `${waveY}%`;
             }
 
-            if (r.progress >= 85 && !raceFinished) {
+            if (r.progress >= 88 && !raceFinished) {
                 raceFinished = true;
                 if (activeDerbyAnimId) {
                     cancelAnimationFrame(activeDerbyAnimId);
                     activeDerbyAnimId = null;
                 }
-                commentary.textContent = `🏁 PHOTO FINISH! Winner: ${r.plate.emoji} ${r.plate.name}!`;
+                commentary.textContent = `🌊 WATERFALL FINISH! Winner: 🦆 ${r.plate.emoji} ${r.plate.name}!`;
                 sounds.fanfare();
 
                 safeSetTimeout(() => {
                     arena.style.display = 'none';
                     crownRoundWinner(r.plate);
-                }, 1500);
+                }, Math.round(1400 * getSpeedMultiplier()));
             }
         });
 
+        if (!raceFinished && lastCommentTick % 95 === 0) {
+            const leader = [...racers].sort((a, b) => b.progress - a.progress)[0];
+            if (leader && leader.effectTicks === 0) {
+                commentary.textContent = `🦆 ${leader.plate.emoji} ${leader.plate.name} is leading the duck flock!`;
+            }
+        }
+
         if (!raceFinished) {
-            activeDerbyAnimId = requestAnimationFrame(derbyStep);
+            activeDerbyAnimId = requestAnimationFrame(duckRaceStep);
         }
     }
 
     safeSetTimeout(() => {
-        derbyStep();
-    }, 600);
+        duckRaceStep();
+    }, Math.round(550 * getSpeedMultiplier()));
 }
 
 // ==========================================================================
-// MINIGAME 4: MYSTERY CLOCHE (RUSSIAN ROULETTE)
+// MINIGAME 4: IMPROVED CHEF'S MYSTERY CLOCHE
 // ==========================================================================
 function runClocheGame(plates) {
     const arena = document.getElementById('clocheArena');
     arena.style.display = 'block';
 
+    const speedMult = getSpeedMultiplier();
     const table = document.getElementById('clocheBanquetTable');
     table.innerHTML = '';
+
+    const chefAvatar = document.getElementById('chefAvatarBox');
+    const commentary = document.getElementById('clocheCommentary');
+    if (chefAvatar) {
+        chefAvatar.textContent = '👨‍🍳';
+        chefAvatar.classList.remove('inspecting', 'celebrate');
+    }
 
     const cloches = plates.map((p, idx) => ({
         plate: p,
@@ -1610,21 +1839,23 @@ function runClocheGame(plates) {
         station.className = 'cloche-station';
         station.id = `cloche-station-${c.idx}`;
         station.innerHTML = `
-            <div class="cloche-cover" id="cover-${c.idx}">🛎️</div>
+            <div class="cloche-dome-wrap" id="dome-wrap-${c.idx}">
+                <div class="cloche-handle"></div>
+                <div class="cloche-dome" id="dome-${c.idx}"></div>
+            </div>
             <div class="cloche-dish-reveal" id="reveal-${c.idx}">
-                <div style="font-size: 1.8rem;">❓</div>
-                <div style="font-weight: 800; font-size: 0.8rem;">Hidden</div>
+                <div style="font-size: 1.7rem;">🍽️</div>
+                <div style="font-weight: 800; font-size: 0.78rem; color: #64748b;">Platter #${c.idx + 1}</div>
             </div>
         `;
         table.appendChild(station);
     });
 
-    const commentary = document.getElementById('clocheCommentary');
-    commentary.textContent = "The Chef inspects the banquet table... Preparing to eliminate dishes!";
+    commentary.textContent = "Head Chef inspects the banquet platters... Who will survive the cut?";
 
     // Randomize elimination order until only one plate survives
     const shuffledIdxs = cloches.map(c => c.idx).sort(() => Math.random() - 0.5);
-    const winningIdx = shuffledIdxs.pop(); // The last one standing
+    const winningIdx = shuffledIdxs.pop();
 
     let elimStep = 0;
 
@@ -1632,59 +1863,180 @@ function runClocheGame(plates) {
         if (elimStep < shuffledIdxs.length) {
             const currentElimIdx = shuffledIdxs[elimStep];
             const targetCloche = cloches.find(c => c.idx === currentElimIdx);
+            const domeWrap = document.getElementById(`dome-wrap-${currentElimIdx}`);
 
-            commentary.textContent = `Chef lifts cloche #${elimStep + 1}...`;
+            commentary.textContent = `Chef taps Platter #${currentElimIdx + 1}... Lifting the lid!`;
+            if (chefAvatar) {
+                chefAvatar.textContent = '🧐';
+                chefAvatar.classList.add('inspecting');
+            }
+            if (domeWrap) domeWrap.classList.add('shaking');
             sounds.click();
 
             safeSetTimeout(() => {
-                const cover = document.getElementById(`cover-${currentElimIdx}`);
                 const reveal = document.getElementById(`reveal-${currentElimIdx}`);
-
-                if (cover && reveal) {
-                    cover.classList.add('lifted');
-                    cover.textContent = '💨';
+                if (chefAvatar) {
+                    chefAvatar.classList.remove('inspecting');
+                    chefAvatar.textContent = '👨‍🍳';
+                }
+                if (domeWrap && reveal) {
+                    domeWrap.classList.remove('shaking');
+                    domeWrap.classList.add('lifted');
                     reveal.classList.add('eliminated');
                     reveal.innerHTML = `
-                        <div style="font-size: 1.8rem;">${targetCloche.plate.emoji}</div>
-                        <div style="font-weight: 900; font-size: 0.8rem;">86'D!</div>
+                        <span class="cloche-stamp-86">86'D</span>
+                        <div style="font-size: 1.9rem;">${targetCloche.plate.emoji}</div>
+                        <div style="font-weight: 900; font-size: 0.85rem; line-height: 1.2;">${targetCloche.plate.name}</div>
+                        <div style="font-size: 0.72rem; font-weight: 800; color: #b91c1c;">${targetCloche.plate.avatar} ${targetCloche.plate.player}</div>
                     `;
                 }
                 sounds.buzzer();
-                commentary.textContent = `❌ ${targetCloche.plate.emoji} ${targetCloche.plate.name} has been 86'd from the kitchen!`;
+                commentary.textContent = `❌ "86 the ${targetCloche.plate.name}!" (${targetCloche.plate.player}'s dish is out!)`;
 
                 elimStep++;
-                safeSetTimeout(nextElimination, 1400);
-            }, 700);
+                safeSetTimeout(nextElimination, Math.round(1250 * speedMult));
+            }, Math.round(650 * speedMult));
         } else {
-            // Reveal champion!
-            commentary.textContent = `👑 Revealing the ultimate golden feast platter...`;
-            safeSetTimeout(() => {
-                const winnerCloche = cloches.find(c => c.idx === winningIdx);
-                const cover = document.getElementById(`cover-${winningIdx}`);
-                const reveal = document.getElementById(`reveal-${winningIdx}`);
+            // Reveal champion under golden dome!
+            const winnerCloche = cloches.find(c => c.idx === winningIdx);
+            const domeWrap = document.getElementById(`dome-wrap-${winningIdx}`);
+            const dome = document.getElementById(`dome-${winningIdx}`);
 
-                if (cover && reveal) {
-                    cover.classList.add('lifted');
-                    cover.textContent = '✨';
+            if (dome) dome.classList.add('golden');
+            if (domeWrap) domeWrap.classList.add('shaking');
+            if (chefAvatar) {
+                chefAvatar.textContent = '🤩';
+                chefAvatar.classList.add('celebrate');
+            }
+            commentary.textContent = `✨ Only one golden cloche remains... Chef presents tonight's winning dish!`;
+
+            safeSetTimeout(() => {
+                const reveal = document.getElementById(`reveal-${winningIdx}`);
+                if (domeWrap && reveal) {
+                    domeWrap.classList.remove('shaking');
+                    domeWrap.classList.add('lifted');
                     reveal.classList.add('champion');
                     reveal.innerHTML = `
-                        <div style="font-size: 2rem;">${winnerCloche.plate.emoji}</div>
-                        <div style="font-weight: 900; font-size: 0.85rem; color: #d63031;">CHAMPION!</div>
+                        <div style="font-size: 2.2rem;">${winnerCloche.plate.emoji}</div>
+                        <div style="font-weight: 900; font-size: 0.9rem; color: #92400e;">${winnerCloche.plate.name}</div>
+                        <div style="font-size: 0.75rem; font-weight: 900; color: #d97706;">👑 WINNER • ${winnerCloche.plate.player}</div>
                     `;
                 }
 
                 sounds.fanfare();
-                commentary.textContent = `🏆 ${winnerCloche.plate.emoji} ${winnerCloche.plate.name} SURVIVED THE BANQUET!`;
+                commentary.textContent = `🏆 Bon Appétit! ${winnerCloche.plate.emoji} ${winnerCloche.plate.name} is served!`;
 
                 safeSetTimeout(() => {
                     arena.style.display = 'none';
                     crownRoundWinner(winnerCloche.plate);
-                }, 1600);
-            }, 900);
+                }, Math.round(1500 * speedMult));
+            }, Math.round(850 * speedMult));
         }
     }
 
-    safeSetTimeout(nextElimination, 1200);
+    safeSetTimeout(nextElimination, Math.round(1000 * speedMult));
+}
+
+// ==========================================================================
+// MINIGAME 5: MYSTERY CARD FLIP (RUSSIAN ROULETTE)
+// ==========================================================================
+function runCardFlipGame(plates) {
+    const arena = document.getElementById('cardsArena');
+    arena.style.display = 'block';
+
+    const grid = document.getElementById('mysteryCardsGrid');
+    const commentary = document.getElementById('cardsCommentary');
+    const turnText = document.getElementById('cardFlipTurnText');
+    grid.innerHTML = '';
+
+    // Shuffle cravings face-down onto the grid
+    const shuffledPlates = [...plates].sort(() => Math.random() - 0.5);
+    const flippedState = new Array(shuffledPlates.length).fill(false);
+    let remainingCards = shuffledPlates.length;
+    let turnIdx = 0;
+    let gameLocked = false;
+
+    function updateTurnPrompt() {
+        const player = gameState.players[turnIdx % gameState.players.length];
+        if (remainingCards === 2) {
+            turnText.textContent = `🔥 ${player.avatar} ${player.name}'s Turn: Final elimination! Last card left wins!`;
+        } else {
+            turnText.textContent = `${player.avatar} ${player.name}'s Turn: Tap a card to eliminate! (${remainingCards} left)`;
+        }
+    }
+
+    commentary.textContent = "All cravings are shuffled face-down. Tap one card each to eliminate—last card standing is dinner!";
+    updateTurnPrompt();
+
+    shuffledPlates.forEach((plate, idx) => {
+        const card = document.createElement('div');
+        card.className = 'mystery-card';
+        card.id = `mystery-card-${idx}`;
+        card.innerHTML = `
+            <div class="mystery-card-face mystery-card-back">
+                <div class="card-pattern-icon">🍽️</div>
+                <div class="card-tap-hint">Card #${idx + 1}</div>
+            </div>
+            <div class="mystery-card-face mystery-card-front" id="mystery-front-${idx}"></div>
+        `;
+
+        card.onclick = () => {
+            if (gameLocked || flippedState[idx]) return;
+
+            flippedState[idx] = true;
+            remainingCards--;
+
+            const currentPlayer = gameState.players[turnIdx % gameState.players.length];
+            const frontEl = document.getElementById(`mystery-front-${idx}`);
+            if (frontEl) {
+                frontEl.innerHTML = `
+                    <div style="font-size: 0.72rem; font-weight: 900; color: #e11d48; text-transform: uppercase; margin-bottom: 4px;">❌ Eliminated</div>
+                    <div style="font-size: 2.3rem; line-height: 1.1;">${plate.emoji}</div>
+                    <div style="font-weight: 900; font-size: 0.9rem; color: #0f172a; margin-top: 4px; line-height: 1.2;">${plate.name}</div>
+                    <div style="font-size: 0.74rem; font-weight: 800; color: #64748b; margin-top: 3px;">${plate.avatar} ${plate.player}</div>
+                `;
+            }
+
+            card.classList.add('flipped', 'eliminated');
+            sounds.buzzer();
+            commentary.textContent = `😬 ${currentPlayer.name} flipped ${plate.emoji} ${plate.name}! (${plate.player}'s craving is eliminated!)`;
+
+            if (remainingCards === 1) {
+                gameLocked = true;
+                const survivorIdx = flippedState.findIndex(isFlipped => !isFlipped);
+                const survivorPlate = shuffledPlates[survivorIdx];
+                turnText.textContent = "✨ Only 1 unflipped card remains! Revealing dinner...";
+
+                safeSetTimeout(() => {
+                    const survivorCard = document.getElementById(`mystery-card-${survivorIdx}`);
+                    const survivorFront = document.getElementById(`mystery-front-${survivorIdx}`);
+                    if (survivorFront) {
+                        survivorFront.innerHTML = `
+                            <div style="font-size: 0.75rem; font-weight: 900; color: #b45309; text-transform: uppercase; margin-bottom: 4px;">👑 Dinner Winner!</div>
+                            <div style="font-size: 2.5rem; line-height: 1.1;">${survivorPlate.emoji}</div>
+                            <div style="font-weight: 900; font-size: 0.95rem; color: #0f172a; margin-top: 4px; line-height: 1.2;">${survivorPlate.name}</div>
+                            <div style="font-size: 0.76rem; font-weight: 800; color: #d97706; margin-top: 3px;">${survivorPlate.avatar} ${survivorPlate.player}</div>
+                        `;
+                    }
+                    if (survivorCard) {
+                        survivorCard.classList.add('flipped', 'champion');
+                    }
+                    sounds.fanfare();
+                    commentary.textContent = `🎉 LAST CARD STANDING: ${survivorPlate.emoji} ${survivorPlate.name}!`;
+
+                    safeSetTimeout(() => {
+                        arena.style.display = 'none';
+                        crownRoundWinner(survivorPlate);
+                    }, Math.round(1400 * getSpeedMultiplier()));
+                }, Math.round(850 * getSpeedMultiplier()));
+            } else {
+                turnIdx = (turnIdx + 1) % gameState.players.length;
+                updateTurnPrompt();
+            }
+        };
+
+        grid.appendChild(card);
+    });
 }
 
 // ==========================================================================

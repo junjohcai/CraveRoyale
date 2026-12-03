@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/home/home.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/home/home.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
@@ -32,11 +32,18 @@
                 <h3>The Dinner Table is Ready! 🍽️</h3>
                 <p>Pass this screen around, add everyone's cravings, and watch your food battle.</p>
             </div>
-            <a href="{% url 'game:play' %}" style="text-decoration: none;">
-                <button type="button" class="btn-launch-tourney">
-                    👑 Host Tournament
-                </button>
-            </a>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="{% url 'game:play' %}" style="text-decoration: none;">
+                    <button type="button" class="btn-launch-tourney">
+                        👑 Host Tournament
+                    </button>
+                </a>
+                <a href="{% url 'home:records' %}" style="text-decoration: none;">
+                    <button type="button" class="btn-launch-tourney" style="background: #0f172a; color: #ffffff;">
+                        🏆 Feast History
+                    </button>
+                </a>
+            </div>
         </div>
 
         <!-- Stats Bar -->
@@ -51,7 +58,7 @@
             <div class="stat-card">
                 <span class="stat-icon">🎲</span>
                 <div class="stat-meta">
-                    <strong>4</strong>
+                    <strong>5</strong>
                     <span>Minigame Modes</span>
                 </div>
             </div>
@@ -114,7 +121,7 @@
     <div class="dashboard-tip-card">
         <span style="font-size: 1.4rem;">💡</span>
         <span>
-            <strong>Party Tip:</strong> CraveRoyale runs on this device! Your friends don't need to create accounts — the host enters their names and cravings at the dinner table.
+            <strong>Party Tip:</strong> CraveRoyale runs on this device! Your friends don't need to create multiple accounts — the host enters their names and cravings at the dinner table.
         </span>
     </div>
 </div>
