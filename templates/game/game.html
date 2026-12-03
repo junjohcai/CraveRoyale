@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=9">
 {% endblock %}
 
 {% block content %}
@@ -156,14 +156,15 @@
                 <span class="craver-limit-badge" id="craverLimitBadge">2 per guest</span>
             </div>
 
-            <!-- Filter Tags -->
-            <div class="food-filters" id="foodFilterChips">
-                <button type="button" class="filter-tab active" onclick="filterFoodCatalog('all')">✨ All Options</button>
-                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Crispy')">🍟 Crispy</button>
-                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Cheesy')">🧀 Cheesy</button>
-                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Spicy')">🌶️ Spicy</button>
-                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Comfort')">🍲 Comfort</button>
-                <button type="button" class="filter-tab" onclick="filterFoodCatalog('Sweet')">🍰 Sweet</button>
+            <!-- Search & Dynamic Filter Tags -->
+            <div class="food-toolbar">
+                <div class="food-search-wrap">
+                    <span class="food-search-icon">🔍</span>
+                    <input type="text" id="foodSearchInput" class="food-search-input" placeholder="Search dishes in this course..." oninput="filterFoodCatalog(gameState.activeFoodTag)">
+                </div>
+                <div class="food-filters" id="foodFilterChips">
+                    <!-- Dynamic tag filters injected per course -->
+                </div>
             </div>
 
             <!-- Catalog Food Grid -->
@@ -704,7 +705,7 @@ const PRESET_CONFIGS = {
             { id: 3, name: 'Guest 2', avatar: '🦁', color: '#10b981' },
             { id: 4, name: 'Guest 3', avatar: '🐻', color: '#8b5cf6' }
         ],
-        categories: ['appetizer', 'main', 'drink', 'dessert', 'midnight'],
+        categories: ['appetizer', 'main', 'drink', 'dessert', 'latenight'],
         startBtnText: "🎉 Unleash The Squad Feast!"
     },
     datenight: {
@@ -749,6 +750,7 @@ let gameState = {
     currentCourseIdx: 0,
     currentCraverIdx: 0,
     currentPlates: [],
+    activeFoodTag: 'all',
     selectedMinigame: 'random',
     courseResults: []
 };
@@ -1018,10 +1020,46 @@ function loadCategoryTurn() {
 
     gameState.currentPlates = [];
     gameState.currentCraverIdx = 0;
+    gameState.activeFoodTag = 'all';
+
+    const searchInput = document.getElementById('foodSearchInput');
+    if (searchInput) searchInput.value = '';
+
+    updateCraverLimitBanner();
     renderCraverChips();
+    buildFoodFilterChips();
     filterFoodCatalog('all');
     renderPlatesTray();
     renderCourseStepper();
+}
+
+function buildFoodFilterChips() {
+    const container = document.getElementById('foodFilterChips');
+    if (!container) return;
+
+    const currentCourse = gameState.activeCourses[gameState.currentCourseIdx];
+    const courseItems = ALL_FOODS.filter(item => item.category === currentCourse.id);
+    const uniqueTags = [...new Set(courseItems.map(item => (item.tag || '').trim()).filter(Boolean))];
+
+    container.innerHTML = '';
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'filter-tab active';
+    allBtn.dataset.tag = 'all';
+    allBtn.textContent = `✨ All (${courseItems.length})`;
+    allBtn.onclick = () => filterFoodCatalog('all');
+    container.appendChild(allBtn);
+
+    uniqueTags.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-tab';
+        btn.dataset.tag = tag;
+        btn.textContent = `#${tag}`;
+        btn.onclick = () => filterFoodCatalog(tag);
+        container.appendChild(btn);
+    });
 }
 
 
@@ -1047,44 +1085,72 @@ function renderCraverChips() {
         container.appendChild(btn);
     });
 }
-function filterFoodCatalog(filterTag) {
-    // Update active tab style
-    document.querySelectorAll('.filter-tab').forEach(tab => {
-        tab.classList.toggle('active', tab.textContent.includes(filterTag) || (filterTag === 'all' && tab.textContent.includes('All')));
+function filterFoodCatalog(filterTag = 'all') {
+    gameState.activeFoodTag = filterTag || 'all';
+
+    // Update active tab style cleanly via dataset.tag
+    document.querySelectorAll('#foodFilterChips .filter-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tag === gameState.activeFoodTag);
     });
 
     const currentCourse = gameState.activeCourses[gameState.currentCourseIdx];
     const grid = document.getElementById('foodCatalogGrid');
+    const searchQuery = (document.getElementById('foodSearchInput')?.value || '').trim().toLowerCase();
     grid.innerHTML = '';
 
     let items = ALL_FOODS.filter(item => item.category === currentCourse.id);
 
-    // If tag filter applied
-    if (filterTag !== 'all') {
-        items = items.filter(item => (item.tag || '').toLowerCase() === filterTag.toLowerCase());
+    if (gameState.activeFoodTag !== 'all') {
+        items = items.filter(item => (item.tag || '').toLowerCase() === gameState.activeFoodTag.toLowerCase());
+    }
+
+    if (searchQuery) {
+        items = items.filter(item =>
+            item.name.toLowerCase().includes(searchQuery) ||
+            (item.desc || '').toLowerCase().includes(searchQuery) ||
+            (item.tag || '').toLowerCase().includes(searchQuery)
+        );
     }
 
     if (items.length === 0) {
         grid.innerHTML = `<div style="grid-column: 1/-1; padding: 25px; color: #747d8c; font-weight: 800;">
-            No items matched for "${filterTag}". Try typing a custom craving below! ✍️
+            No matching dishes found. Try clearing your search or typing a custom craving below! ✍️
         </div>`;
         return;
     }
 
     items.forEach(food => {
+        const addedCount = gameState.currentPlates.filter(p => p.name === food.name).length;
         const card = document.createElement('div');
-        card.className = 'food-card';
+        card.className = `food-card ${addedCount > 0 ? 'selected' : ''}`;
+        card.dataset.foodName = food.name;
         card.innerHTML = `
+            <span class="food-card-count-badge" style="display: ${addedCount > 0 ? 'inline-block' : 'none'};">✓ ${addedCount}</span>
             <div>
                 <div class="emoji">${food.emoji}</div>
                 <div class="food-name">${food.name}</div>
+                ${food.desc ? `<div class="food-desc">${food.desc}</div>` : ''}
             </div>
-            <div>
+            <div class="food-card-footer">
                 <span class="food-tag">#${food.tag || 'Yummy'}</span>
+                <span class="food-card-add-hint">+ Add</span>
             </div>
         `;
         card.onclick = () => addFoodPlate(food);
         grid.appendChild(card);
+    });
+}
+
+function updateFoodCardSelectionBadges() {
+    document.querySelectorAll('#foodCatalogGrid .food-card').forEach(card => {
+        const foodName = card.dataset.foodName;
+        const addedCount = gameState.currentPlates.filter(p => p.name === foodName).length;
+        card.classList.toggle('selected', addedCount > 0);
+        const badge = card.querySelector('.food-card-count-badge');
+        if (badge) {
+            badge.style.display = addedCount > 0 ? 'inline-block' : 'none';
+            badge.textContent = `✓ ${addedCount}`;
+        }
     });
 }
 
@@ -1153,6 +1219,7 @@ function advanceToNextCraver() {
 
 function removePlate(index) {
     gameState.currentPlates.splice(index, 1);
+    renderCraverChips();
     renderPlatesTray();
     sounds.click();
 }
@@ -1185,6 +1252,8 @@ function renderPlatesTray() {
             container.appendChild(badge);
         });
     }
+
+    updateFoodCardSelectionBadges();
 
     const battleBtn = document.getElementById('startBattleBtn');
     if (count >= 2) {

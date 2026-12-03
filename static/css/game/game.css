@@ -807,49 +807,94 @@
     transform: translateY(-1px);
 }
 
+/* Food Search & Filter Toolbar */
+.food-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.food-search-wrap {
+    position: relative;
+}
+
+.food-search-input {
+    width: 100%;
+    padding: 10px 16px 10px 38px !important;
+    margin-bottom: 0 !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: var(--radius-pill) !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    background: #ffffff !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.food-search-input:focus {
+    border-color: var(--crave-indigo) !important;
+}
+
+.food-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
 /* Food Filter Tabs */
 .food-filters {
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 16px;
+    padding-bottom: 4px;
     scrollbar-width: thin;
 }
 
 .filter-tab {
     background: var(--surface-white);
-    border: 2px solid #e2e8f0;
+    border: 1.5px solid #e2e8f0;
     border-radius: var(--radius-pill);
     padding: 6px 14px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
     color: var(--ink-secondary);
     width: auto;
-    box-shadow: none;
+    box-shadow: var(--shadow-sm);
     transition: all 0.12s ease;
 }
 
 .filter-tab:hover {
-    border-color: var(--ink);
+    background: #f8fafc;
+    border-color: #cbd5e1;
     color: var(--ink);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
 }
 
 .filter-tab.active {
     background: #fef3c7;
-    border: 2px solid var(--ink);
-    color: var(--ink);
-    box-shadow: var(--shadow-sm);
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+}
+
+.filter-tab.active:hover {
+    background: #fde68a;
+    border-color: #d97706;
+    color: #78350f;
 }
 
 /* Food Cards Grid */
 .food-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     gap: 12px;
-    max-height: 380px;
+    max-height: 410px;
     overflow-y: auto;
     padding: 4px;
     margin-bottom: 24px;
@@ -860,7 +905,7 @@
     background: var(--surface-white);
     border: 1.5px solid #e2e8f0;
     border-radius: var(--radius-card);
-    padding: 14px 12px;
+    padding: 16px 12px 12px;
     text-align: center;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
@@ -868,6 +913,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    position: relative;
 }
 
 .food-card:hover {
@@ -877,9 +923,28 @@
     background: #ffffff;
 }
 
+.food-card.selected {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.18);
+}
+
+.food-card-count-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #f59e0b;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+}
+
 .food-card .emoji {
     font-size: 2.6rem;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     line-height: 1;
     transition: transform 0.15s ease;
 }
@@ -890,9 +955,30 @@
 
 .food-card .food-name {
     font-weight: 900;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     color: var(--ink);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    line-height: 1.25;
+}
+
+.food-card .food-desc {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    line-height: 1.3;
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.food-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
 }
 
 .food-card .food-tag {
@@ -903,6 +989,12 @@
     font-size: 0.72rem;
     font-weight: 800;
     color: var(--ink-secondary);
+}
+
+.food-card-add-hint {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--crave-indigo);
 }
 
 /* Custom Craving Input */

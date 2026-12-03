@@ -64,7 +64,7 @@ FOOD_CATALOG = [
         'id': 'app-3',
         'name': 'Cheesy Nachos Supreme',
         'category': 'appetizer',
-        'emoji': '🧀',
+        'emoji': '🫕',
         'tag': 'Cheesy',
         'desc': 'Tortilla chips with jalapeños, queso, salsa, and guacamole.'
     },
@@ -96,7 +96,7 @@ FOOD_CATALOG = [
         'id': 'app-7',
         'name': 'Crispy Spring Rolls',
         'category': 'appetizer',
-        'emoji': '🥢',
+        'emoji': '🌯',
         'tag': 'Crunchy',
         'desc': 'Golden vegetable spring rolls with sweet chili dipping sauce.'
     },
@@ -244,7 +244,7 @@ FOOD_CATALOG = [
         'id': 'drink-3',
         'name': 'Fresh Strawberry Lemonade',
         'category': 'drink',
-        'emoji': '🍋',
+        'emoji': '🍹',
         'tag': 'Refreshing',
         'desc': 'Tart freshly squeezed lemons blended with ripe sweet strawberries and ice.'
     },
@@ -252,7 +252,7 @@ FOOD_CATALOG = [
         'id': 'drink-4',
         'name': 'Mango Peach Smoothie',
         'category': 'drink',
-        'emoji': '🥭',
+        'emoji': '🧃',
         'tag': 'Fruity',
         'desc': 'Tropical blend of sun-ripened mangoes, peaches, and Greek yogurt.'
     },
@@ -284,7 +284,7 @@ FOOD_CATALOG = [
         'id': 'drink-8',
         'name': 'Classic Strawberry Milkshake',
         'category': 'drink',
-        'emoji': '🍓',
+        'emoji': '🥛',
         'tag': 'Creamy',
         'desc': 'Thick hand-spun shake topped with whipped cream and a maraschino cherry.'
     },
@@ -310,7 +310,7 @@ FOOD_CATALOG = [
         'id': 'des-3',
         'name': 'Cinnamon Sugar Churros',
         'category': 'dessert',
-        'emoji': '🥖',
+        'emoji': '🥨',
         'tag': 'Crispy',
         'desc': 'Deep-fried golden pastry sticks with warm spiced Mexican dipping chocolate.'
     },
@@ -334,7 +334,7 @@ FOOD_CATALOG = [
         'id': 'des-6',
         'name': 'Classic Italian Tiramisu',
         'category': 'dessert',
-        'emoji': '☕',
+        'emoji': '🍮',
         'tag': 'Rich',
         'desc': 'Coffee-soaked ladyfingers layered with whipped mascarpone and cocoa powder.'
     },
