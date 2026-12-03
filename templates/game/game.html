@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=11">
+<link rel="stylesheet" href="{% static 'css/game/game.css' %}?v=14">
 {% endblock %}
 
 {% block content %}
@@ -158,9 +158,14 @@
 
             <!-- Search & Dynamic Filter Tags -->
             <div class="food-toolbar">
-                <div class="food-search-wrap">
-                    <span class="food-search-icon">🔍</span>
-                    <input type="text" id="foodSearchInput" class="food-search-input" placeholder="Search dishes in this course..." oninput="filterFoodCatalog(gameState.activeFoodTag)">
+                <div class="food-search-row">
+                    <div class="food-search-wrap">
+                        <span class="food-search-icon">🔍</span>
+                        <input type="text" id="foodSearchInput" class="food-search-input" placeholder="Search dishes in this course..." oninput="filterFoodCatalog(gameState.activeFoodTag)">
+                    </div>
+                    <button type="button" class="btn-skip-turn" id="skipTurnBtn" onclick="skipCraverTurn()" title="Pass turn to next guest">
+                        ⏭️ Skip Turn
+                    </button>
                 </div>
                 <div class="food-filters" id="foodFilterChips">
                     <!-- Dynamic tag filters injected per course -->
@@ -1085,6 +1090,17 @@ function renderCraverChips() {
         };
         container.appendChild(btn);
     });
+
+    const skipBtn = document.getElementById('skipTurnBtn');
+    const activePlayer = gameState.players[gameState.currentCraverIdx];
+    if (skipBtn) {
+        if (gameState.players.length <= 1 || !activePlayer) {
+            skipBtn.style.display = 'none';
+        } else {
+            skipBtn.style.display = 'inline-flex';
+            skipBtn.textContent = `⏭️ Skip ${activePlayer.name}'s Turn`;
+        }
+    }
 }
 function filterFoodCatalog(filterTag = 'all') {
     gameState.activeFoodTag = filterTag || 'all';
@@ -1121,12 +1137,15 @@ function filterFoodCatalog(filterTag = 'all') {
     }
 
     items.forEach(food => {
-        const addedCount = gameState.currentPlates.filter(p => p.name === food.name).length;
+        const pickedPlate = gameState.currentPlates.find(
+            p => p.name.trim().toLowerCase() === food.name.trim().toLowerCase()
+        );
+        const isPicked = Boolean(pickedPlate);
         const card = document.createElement('div');
-        card.className = `food-card ${addedCount > 0 ? 'selected' : ''}`;
+        card.className = `food-card ${isPicked ? 'selected' : ''}`;
         card.dataset.foodName = food.name;
         card.innerHTML = `
-            <span class="food-card-count-badge" style="display: ${addedCount > 0 ? 'inline-block' : 'none'};">✓ ${addedCount}</span>
+            <span class="food-card-count-badge" style="display: ${isPicked ? 'inline-block' : 'none'};">${isPicked ? `✓ ${pickedPlate.player}` : ''}</span>
             <div>
                 <div class="emoji">${food.emoji}</div>
                 <div class="food-name">${food.name}</div>
@@ -1134,7 +1153,7 @@ function filterFoodCatalog(filterTag = 'all') {
             </div>
             <div class="food-card-footer">
                 <span class="food-tag">#${food.tag || 'Yummy'}</span>
-                <span class="food-card-add-hint">+ Add</span>
+                <span class="food-card-add-hint">${isPicked ? 'Picked' : '+ Add'}</span>
             </div>
         `;
         card.onclick = () => addFoodPlate(food);
@@ -1144,18 +1163,37 @@ function filterFoodCatalog(filterTag = 'all') {
 
 function updateFoodCardSelectionBadges() {
     document.querySelectorAll('#foodCatalogGrid .food-card').forEach(card => {
-        const foodName = card.dataset.foodName;
-        const addedCount = gameState.currentPlates.filter(p => p.name === foodName).length;
-        card.classList.toggle('selected', addedCount > 0);
+        const foodName = (card.dataset.foodName || '').trim().toLowerCase();
+        const pickedPlate = gameState.currentPlates.find(
+            p => p.name.trim().toLowerCase() === foodName
+        );
+        const isPicked = Boolean(pickedPlate);
+        card.classList.toggle('selected', isPicked);
         const badge = card.querySelector('.food-card-count-badge');
         if (badge) {
-            badge.style.display = addedCount > 0 ? 'inline-block' : 'none';
-            badge.textContent = `✓ ${addedCount}`;
+            badge.style.display = isPicked ? 'inline-block' : 'none';
+            badge.textContent = isPicked ? `✓ ${pickedPlate.player}` : '';
+        }
+        const hint = card.querySelector('.food-card-add-hint');
+        if (hint) {
+            hint.textContent = isPicked ? 'Picked' : '+ Add';
         }
     });
 }
 
+function isDishAlreadyPicked(dishName) {
+    const normalized = dishName.trim().toLowerCase();
+    return gameState.currentPlates.find(p => p.name.trim().toLowerCase() === normalized);
+}
+
 function addFoodPlate(food) {
+    const existing = isDishAlreadyPicked(food.name);
+    if (existing) {
+        showToast(`${food.emoji} ${food.name} was already picked by ${existing.player}! Tap "Skip Turn" if that was your craving.`);
+        sounds.buzzer();
+        return;
+    }
+
     const craver = gameState.players[gameState.currentCraverIdx];
     if (!canPlayerAddCraving(craver.name)) {
         showToast(`${craver.name} already reached the ${gameState.maxCravings}-craving limit!`);
@@ -1183,6 +1221,13 @@ function addCustomPlate() {
     const name = input.value.trim();
     if (!name) return;
 
+    const existing = isDishAlreadyPicked(name);
+    if (existing) {
+        showToast(`${existing.emoji} ${existing.name} is already on the platter (picked by ${existing.player})! Tap "Skip Turn" if needed.`);
+        sounds.buzzer();
+        return;
+    }
+
     const craver = gameState.players[gameState.currentCraverIdx];
     if (!canPlayerAddCraving(craver.name)) {
         showToast(`${craver.name} already reached the ${gameState.maxCravings}-craving limit!`);
@@ -1206,6 +1251,18 @@ function addCustomPlate() {
     sounds.click();
     advanceToNextCraver();
     renderPlatesTray();
+}
+
+function skipCraverTurn() {
+    if (gameState.players.length <= 1) {
+        showToast("Only 1 guest at the table—add another dish or start the battle!");
+        return;
+    }
+    const prevPlayer = gameState.players[gameState.currentCraverIdx];
+    advanceToNextCraver();
+    const nextPlayer = gameState.players[gameState.currentCraverIdx];
+    sounds.click();
+    showToast(`${prevPlayer.name} skipped! Now ${nextPlayer.avatar} ${nextPlayer.name}'s turn.`);
 }
 
 function getSpeedMultiplier() {
@@ -1925,8 +1982,8 @@ function runClocheGame(plates) {
                 <div class="cloche-dome" id="dome-${c.idx}"></div>
             </div>
             <div class="cloche-dish-reveal" id="reveal-${c.idx}">
-                <div style="font-size: 1.7rem;">🍽️</div>
-                <div style="font-weight: 800; font-size: 0.78rem; color: #64748b;">Platter #${c.idx + 1}</div>
+                <div style="font-size: 1.35rem;">🍽️</div>
+                <div style="font-weight: 800; font-size: 0.72rem; color: #64748b;">Platter #${c.idx + 1}</div>
             </div>
         `;
         table.appendChild(station);
@@ -1966,9 +2023,9 @@ function runClocheGame(plates) {
                     reveal.classList.add('eliminated');
                     reveal.innerHTML = `
                         <span class="cloche-stamp-86">86'D</span>
-                        <div style="font-size: 1.9rem;">${targetCloche.plate.emoji}</div>
-                        <div style="font-weight: 900; font-size: 0.85rem; line-height: 1.2;">${targetCloche.plate.name}</div>
-                        <div style="font-size: 0.72rem; font-weight: 800; color: #b91c1c;">${targetCloche.plate.avatar} ${targetCloche.plate.player}</div>
+                        <div style="font-size: 1.45rem;">${targetCloche.plate.emoji}</div>
+                        <div style="font-weight: 900; font-size: 0.75rem; line-height: 1.15;">${targetCloche.plate.name}</div>
+                        <div style="font-size: 0.66rem; font-weight: 800; color: #b91c1c;">${targetCloche.plate.avatar} ${targetCloche.plate.player}</div>
                     `;
                 }
                 sounds.buzzer();
@@ -1998,9 +2055,9 @@ function runClocheGame(plates) {
                     domeWrap.classList.add('lifted');
                     reveal.classList.add('champion');
                     reveal.innerHTML = `
-                        <div style="font-size: 2.2rem;">${winnerCloche.plate.emoji}</div>
-                        <div style="font-weight: 900; font-size: 0.9rem; color: #92400e;">${winnerCloche.plate.name}</div>
-                        <div style="font-size: 0.75rem; font-weight: 900; color: #d97706;">👑 WINNER • ${winnerCloche.plate.player}</div>
+                        <div style="font-size: 1.65rem;">${winnerCloche.plate.emoji}</div>
+                        <div style="font-weight: 900; font-size: 0.78rem; color: #92400e; line-height: 1.15;">${winnerCloche.plate.name}</div>
+                        <div style="font-size: 0.68rem; font-weight: 900; color: #d97706;">👑 ${winnerCloche.plate.player}</div>
                     `;
                 }
 
@@ -2071,10 +2128,10 @@ function runCardFlipGame(plates) {
             const frontEl = document.getElementById(`mystery-front-${idx}`);
             if (frontEl) {
                 frontEl.innerHTML = `
-                    <div style="font-size: 0.72rem; font-weight: 900; color: #e11d48; text-transform: uppercase; margin-bottom: 4px;">❌ Eliminated</div>
-                    <div style="font-size: 2.3rem; line-height: 1.1;">${plate.emoji}</div>
-                    <div style="font-weight: 900; font-size: 0.9rem; color: #0f172a; margin-top: 4px; line-height: 1.2;">${plate.name}</div>
-                    <div style="font-size: 0.74rem; font-weight: 800; color: #64748b; margin-top: 3px;">${plate.avatar} ${plate.player}</div>
+                    <div style="font-size: 0.65rem; font-weight: 900; color: #e11d48; text-transform: uppercase; margin-bottom: 3px;">❌ Eliminated</div>
+                    <div style="font-size: 1.75rem; line-height: 1.05;">${plate.emoji}</div>
+                    <div style="font-weight: 900; font-size: 0.78rem; color: #0f172a; margin-top: 3px; line-height: 1.15;">${plate.name}</div>
+                    <div style="font-size: 0.66rem; font-weight: 800; color: #64748b; margin-top: 2px;">${plate.avatar} ${plate.player}</div>
                 `;
             }
 
@@ -2093,10 +2150,10 @@ function runCardFlipGame(plates) {
                     const survivorFront = document.getElementById(`mystery-front-${survivorIdx}`);
                     if (survivorFront) {
                         survivorFront.innerHTML = `
-                            <div style="font-size: 0.75rem; font-weight: 900; color: #b45309; text-transform: uppercase; margin-bottom: 4px;">👑 Dinner Winner!</div>
-                            <div style="font-size: 2.5rem; line-height: 1.1;">${survivorPlate.emoji}</div>
-                            <div style="font-weight: 900; font-size: 0.95rem; color: #0f172a; margin-top: 4px; line-height: 1.2;">${survivorPlate.name}</div>
-                            <div style="font-size: 0.76rem; font-weight: 800; color: #d97706; margin-top: 3px;">${survivorPlate.avatar} ${survivorPlate.player}</div>
+                            <div style="font-size: 0.68rem; font-weight: 900; color: #b45309; text-transform: uppercase; margin-bottom: 3px;">👑 Dinner Winner!</div>
+                            <div style="font-size: 1.95rem; line-height: 1.05;">${survivorPlate.emoji}</div>
+                            <div style="font-weight: 900; font-size: 0.82rem; color: #0f172a; margin-top: 3px; line-height: 1.15;">${survivorPlate.name}</div>
+                            <div style="font-size: 0.68rem; font-weight: 800; color: #d97706; margin-top: 2px;">${survivorPlate.avatar} ${survivorPlate.player}</div>
                         `;
                     }
                     if (survivorCard) {

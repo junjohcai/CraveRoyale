@@ -16,11 +16,17 @@ def play_game(request, is_guest=False):
         preset = 'standard'
 
     catalog = list(FOOD_CATALOG)
+    existing_names = {item['name'].strip().lower() for item in catalog}
 
-    # Safely incorporate any extra FoodItems added via Django Admin (if DB is accessible)
+    # Safely incorporate any extra FoodItems added via Django Admin (excluding built-in catalog items)
     try:
         db_items = FoodItem.objects.all()
         for item in db_items:
+            normalized_name = (item.name or '').strip().lower()
+            if not normalized_name or normalized_name in existing_names:
+                continue
+            existing_names.add(normalized_name)
+
             # Map item category if it matches, else default to 'main'
             cat = (item.category or 'main').lower().strip()
             if cat not in [c['id'] for c in DEFAULT_CATEGORIES]:
